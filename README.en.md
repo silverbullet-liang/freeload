@@ -15,9 +15,12 @@
 | AI | 5 | Free model APIs — text, image, video. Free tokens, free keys. |
 | Cloud storage | 5 | Free storage, plus "file pools" you can search and share. |
 | Hosting | 10 | Static hosts, PHP hosts, and publishing a page straight from your phone. |
-| APIs | 15 | Free weather, music, TTS and video-parse endpoints. |
+| APIs | 22 | Free weather, music, TTS, translation, CORS proxies, mail senders. |
 | Prompts | 30 | The prompts I actually use — one file each, sorted by purpose. |
 | Skills | 2 | Installable skill packages: a video factory and a browser driver. |
+
+Every row in the Chinese table links to its own doc. English docs are the default:
+**[docs/](docs/)** — endpoint, parameters, free tier, limits, and the traps found during testing. Each folder also carries a `README.zh.md`.
 
 ## Quick picks
 

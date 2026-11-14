@@ -7,7 +7,71 @@
     "rating": "夯",
     "gotcha": "RPM 有「允许发起 30 / 实际执行 20」两套数，按实际算；视频一次生成耗 3–5 次请求，高峰排队；高峰期 1M 上下文压到 512K；官方保留随时调整免费政策；超额只限速不封号；Key 仅创建时完整显示一次；国内另有 apihub.agnes-ai.cn/v1",
     "checked": "2026-10-25",
-    "probe": "https://apihub.agnes-ai.com/v1/models"
+    "probe": "https://apihub.agnes-ai.com/v1/models",
+    "doc": {
+      "slug": "agnes-ai",
+      "title_en": "Agnes AI",
+      "title_zh": "Agnes AI",
+      "summary_en": "OpenAI-compatible hub covering text, image and video. Text has no token cap (20 RPM enforced), images go up to 4096x4096, video is async and generates audio in sync.",
+      "summary_zh": "OpenAI 兼容接口，文本、图片、视频都有。文本不设 token 总量（实际执行 20 RPM），图片最高 4096×4096，视频异步生成且音画同步。",
+      "endpoint": "POST https://apihub.agnes-ai.com/v1/chat/completions",
+      "auth_en": "`Authorization: Bearer <key>` — key shown in full only once at creation",
+      "auth_zh": "`Authorization: Bearer <key>`，key 只在创建时完整显示一次",
+      "free_en": "Free tier with per-minute caps instead of token quotas",
+      "free_zh": "免费档按每分钟次数限制，不设 token 总量",
+      "params": [
+        {
+          "name": "model",
+          "req": true,
+          "en": "`agnes-2.5-flash` / `agnes-2.0-flash` for text; `agnes-image-2.0-flash` / `agnes-image-2.1-flash` for images; `agnes-video-v2.0` for video.",
+          "zh": "文本 `agnes-2.5-flash` / `agnes-2.0-flash`；图片 `agnes-image-2.0-flash` / `agnes-image-2.1-flash`；视频 `agnes-video-v2.0`。"
+        },
+        {
+          "name": "messages",
+          "req": true,
+          "en": "Standard OpenAI message array.",
+          "zh": "标准 OpenAI 消息数组。"
+        },
+        {
+          "name": "stream",
+          "req": false,
+          "en": "SSE streaming, same as OpenAI.",
+          "zh": "SSE 流式，与 OpenAI 一致。"
+        }
+      ],
+      "curl": "curl https://apihub.agnes-ai.com/v1/chat/completions \\\n  -H \"Authorization: Bearer $AGNES_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"model\":\"agnes-2.5-flash\",\"messages\":[{\"role\":\"user\",\"content\":\"你好\"}]}'",
+      "js": "const r = await fetch('https://apihub.agnes-ai.com/v1/chat/completions', {\n  method: 'POST',\n  headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },\n  body: JSON.stringify({ model: 'agnes-2.5-flash', messages: [{ role: 'user', content: '你好' }] }),\n});\nconsole.log(await r.json());",
+      "limits_en": [
+        "Text: 20 RPM actually enforced (the console allows 30 to start, only 20 execute).",
+        "Image: 1K 20 RPM, 2K 10 RPM, 3K 1 RPM, 4K 1 RPM.",
+        "Video: 1 RPM; one clip costs 3-5 requests end to end, so queueing is normal at peak.",
+        "Overshoot throttles rather than bans."
+      ],
+      "limits_zh": [
+        "文本：实际执行 20 RPM（面板允许发起 30，只有 20 会执行）。",
+        "图片：1K 20 RPM、2K 10 RPM、3K 1 RPM、4K 1 RPM。",
+        "视频：1 RPM；生成一条实际要 3～5 次请求，高峰排队属正常。",
+        "超额只限速不封号。"
+      ],
+      "notes_en": [
+        "Two different RPM numbers are published (allowed vs actually executed) — plan against the lower one.",
+        "Peak hours compress a 1M context window to 512K.",
+        "Free policy can change without notice.",
+        "Mainland mirror exists at `apihub.agnes-ai.cn/v1`."
+      ],
+      "notes_zh": [
+        "官方给了两套 RPM 数字（允许发起 / 实际执行），按小的那套做计划。",
+        "高峰期 1M 上下文会被压到 512K。",
+        "免费政策官方保留随时调整的权利。",
+        "国内另有镜像 `apihub.agnes-ai.cn/v1`。"
+      ],
+      "links": [
+        {
+          "label": "Console",
+          "url": "https://apihub.agnes-ai.com/v1"
+        }
+      ]
+    }
   },
   {
     "name": "FreeTheAI",
@@ -17,7 +81,64 @@
     "rating": "顶级",
     "gotcha": "旧域名 api.freetheai.xyz 与 Discord 的 /signup、/checkin 已全部作废；现在每天必须在 freetheai.org 签到（UTC 零点清零），断签额度即停；日上限官方不公布（原文「limits remain server-owned」，第三方称约 50 次/天）；只收 Gmail / Outlook 这类主流邮箱，临时邮箱被拒；付费走加密货币钱包",
     "checked": "2026-10-25",
-    "probe": "https://api.freetheai.org/v1/models"
+    "probe": "https://api.freetheai.org/v1/models",
+    "doc": {
+      "slug": "freetheai",
+      "title_en": "FreeTheAI",
+      "title_zh": "FreeTheAI",
+      "summary_en": "114+ models behind one key, compatible with OpenAI, Anthropic and the Responses format. Sign in with a mainstream mailbox and check in daily.",
+      "summary_zh": "一个 key 串起 114+ 模型，同时兼容 OpenAI、Anthropic 与 Responses 三种格式。主流邮箱注册，每天签到续额度。",
+      "endpoint": "POST https://api.freetheai.org/v1/chat/completions",
+      "auth_en": "`Authorization: Bearer <key>` obtained after email signup",
+      "auth_zh": "邮箱注册后拿 key，请求带 `Authorization: Bearer <key>`",
+      "free_en": "Daily quota refreshed by check-in at freetheai.org (UTC midnight)",
+      "free_zh": "每天在 freetheai.org 签到续额度，UTC 零点清零",
+      "params": [
+        {
+          "name": "model",
+          "req": true,
+          "en": "Any id from `GET /v1/models` — GLM 5.3, Kimi K3, MiniMax M3, DeepSeek, and more.",
+          "zh": "取 `GET /v1/models` 返回的任一 id —— GLM 5.3、Kimi K3、MiniMax M3、DeepSeek 等。"
+        },
+        {
+          "name": "messages",
+          "req": true,
+          "en": "OpenAI-format messages.",
+          "zh": "OpenAI 格式消息数组。"
+        }
+      ],
+      "curl": "curl https://api.freetheai.org/v1/models -H \"Authorization: Bearer $FTA_KEY\"\n\ncurl https://api.freetheai.org/v1/chat/completions \\\n  -H \"Authorization: Bearer $FTA_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"model\":\"glm-5.3\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}'",
+      "limits_en": [
+        "Daily cap is not published (\"limits remain server-owned\"); third parties report roughly 50 requests/day.",
+        "Missing a day's check-in stops the quota until you check in again."
+      ],
+      "limits_zh": [
+        "日上限官方不公布（原文「limits remain server-owned」），第三方口径约 50 次/天。",
+        "断签当天额度即停，补签后恢复。"
+      ],
+      "notes_en": [
+        "The old `api.freetheai.xyz` domain and the Discord `/signup` `/checkin` commands are dead — do not follow old tutorials.",
+        "Only mainstream mailboxes (Gmail, Outlook) are accepted; disposable addresses are rejected.",
+        "`/v1/models` returns 401 without a key — that is the liveness check, not an outage.",
+        "Paid top-ups go through crypto wallets only."
+      ],
+      "notes_zh": [
+        "旧域名 `api.freetheai.xyz` 与 Discord 的 `/signup`、`/checkin` 全部作废，别照着老教程走。",
+        "只收 Gmail / Outlook 这类主流邮箱，临时邮箱被拒。",
+        "`/v1/models` 不带 key 返回 401 属正常，这是探活方式，不是服务挂了。",
+        "付费充值只走加密货币钱包。"
+      ],
+      "links": [
+        {
+          "label": "Signup & daily check-in",
+          "url": "https://freetheai.org"
+        },
+        {
+          "label": "Model list",
+          "url": "https://api.freetheai.org/v1/models"
+        }
+      ]
+    }
   },
   {
     "name": "OpenRouter",
@@ -26,7 +147,70 @@
     "gate": "邮箱",
     "rating": "人上人",
     "gotcha": "免费模型每周轮换，今天能用的明天可能下架；失败请求也计次；余额为负时免费模型直接 402；无 prompt 缓存与预算控制；免费模型默认可能拿输入训练；另有 openrouter/free 自动路由可选",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "openrouter",
+      "title_en": "OpenRouter",
+      "title_zh": "OpenRouter",
+      "summary_en": "A rotating set of `:free` models behind one OpenAI-compatible key. 50 requests/day and 20/minute; a one-time $10 top-up lifts the daily cap to 1000.",
+      "summary_zh": "一个 OpenAI 兼容 key 串起一批带 `:free` 后缀的轮换模型。50 次/天、20 次/分钟；一次性充 $10 后日上限升到 1000。",
+      "endpoint": "POST https://openrouter.ai/api/v1/chat/completions",
+      "auth_en": "`Authorization: Bearer sk-or-v1-...`",
+      "auth_zh": "`Authorization: Bearer sk-or-v1-...`",
+      "free_en": "50 requests/day, 20/min; 1000/day after a lifetime $10 top-up",
+      "free_zh": "50 次/天、20 次/分钟；累计充 $10 后 1000 次/天",
+      "params": [
+        {
+          "name": "model",
+          "req": true,
+          "en": "Any id ending in `:free`, e.g. `deepseek/deepseek-r1:free`. `openrouter/free` auto-routes to an available free model.",
+          "zh": "任一带 `:free` 后缀的 id，如 `deepseek/deepseek-r1:free`。`openrouter/free` 会自动路由到可用免费模型。"
+        },
+        {
+          "name": "messages",
+          "req": true,
+          "en": "OpenAI-format messages.",
+          "zh": "OpenAI 格式消息数组。"
+        },
+        {
+          "name": "HTTP-Referer / X-Title",
+          "req": false,
+          "en": "Optional attribution headers used on the leaderboard.",
+          "zh": "可选的来源标识头，用于排行榜归属。"
+        }
+      ],
+      "curl": "curl https://openrouter.ai/api/v1/chat/completions \\\n  -H \"Authorization: Bearer $OR_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"model\":\"deepseek/deepseek-r1:free\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}'",
+      "limits_en": [
+        "50 requests/day and 20 requests/minute on free models.",
+        "Failed requests still count toward the daily cap.",
+        "Negative balance returns 402 even for `:free` models."
+      ],
+      "limits_zh": [
+        "免费模型 50 次/天、20 次/分钟。",
+        "失败的请求也计次。",
+        "余额为负时连 `:free` 模型也直接 402。"
+      ],
+      "notes_en": [
+        "The free roster rotates weekly; a model that works today can be delisted tomorrow.",
+        "No prompt caching or budget controls on the free tier.",
+        "Free models may train on your inputs — do not send anything private."
+      ],
+      "notes_zh": [
+        "免费模型每周轮换，今天能用的明天可能下架。",
+        "免费档没有 prompt 缓存，也没有预算控制。",
+        "免费模型可能拿输入做训练，别传隐私内容。"
+      ],
+      "links": [
+        {
+          "label": "Model list",
+          "url": "https://openrouter.ai/models?max_price=0"
+        },
+        {
+          "label": "Keys",
+          "url": "https://openrouter.ai/keys"
+        }
+      ]
+    }
   },
   {
     "name": "Free.ai",
@@ -36,7 +220,60 @@
     "rating": "人上人",
     "gotcha": "匿名只能开网页（6000 token/天），调 API 必须 sk-free- 开头的 key；视频 1 条/2 天，且一条吃掉当天全部 30000 token；免费池只覆盖自托管开源模型，GPT-6 / Claude / Gemini / Veo 从付费余额扣；解除视频限制最低 $5/月；官方文档「先买 token 再生成 key」与免费档说明并存，以页面为准",
     "checked": "2026-10-25",
-    "probe": "https://api.free.ai/v1/models"
+    "probe": "https://api.free.ai/v1/models",
+    "doc": {
+      "slug": "free-ai",
+      "title_en": "Free.ai",
+      "title_zh": "Free.ai",
+      "summary_en": "Open-source model pool (Qwen, FLUX, CogVideoX, Kokoro, Whisper) with a free API tier. Anonymous web access is separate from the API, which requires an `sk-free-` key.",
+      "summary_zh": "开源模型池（Qwen、FLUX、CogVideoX、Kokoro、Whisper），有免费 API 档。匿名只能开网页，调 API 必须用 `sk-free-` 开头的 key。",
+      "endpoint": "OpenAI-compatible endpoint under https://api.free.ai (key prefix `sk-free-`)",
+      "auth_en": "`Authorization: Bearer sk-free-...`",
+      "auth_zh": "`Authorization: Bearer sk-free-...`",
+      "free_en": "30000 tokens/day on the account; API tier 1000 requests/month at 60 RPM",
+      "free_zh": "账号 30000 token/天；API 免费档 1000 请求/月、60 请求/分钟",
+      "params": [
+        {
+          "name": "model",
+          "req": true,
+          "en": "Self-hosted open models such as Qwen 3.6 35B; GPT/Claude/Gemini/Veo are billed from paid balance.",
+          "zh": "自托管的开源模型，如 Qwen 3.6 35B；GPT / Claude / Gemini / Veo 从付费余额扣。"
+        },
+        {
+          "name": "messages",
+          "req": true,
+          "en": "OpenAI-format messages.",
+          "zh": "OpenAI 格式消息数组。"
+        }
+      ],
+      "curl": "curl https://api.free.ai/v1/chat/completions \\\n  -H \"Authorization: Bearer $FREE_AI_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"model\":\"qwen-3.6-35b\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}'",
+      "limits_en": [
+        "API free tier: 1000 requests/month, 60 RPM.",
+        "Account: 30000 tokens/day — roughly 300 chats or 30 images.",
+        "One video costs the whole day's token budget and is capped at one per two days."
+      ],
+      "limits_zh": [
+        "API 免费档：1000 请求/月、60 请求/分钟。",
+        "账号：30000 token/天，约 300 条对话或 30 张图。",
+        "生成一条视频要吃掉当天全部 token，且两天才能出 1 条。"
+      ],
+      "notes_en": [
+        "Anonymous web use gives 6000 tokens/day but the API refuses requests without an `sk-free-` key.",
+        "The docs mix a \"buy tokens first\" flow with a free tier; trust the live console.",
+        "Lifting the video cap starts at $5/month."
+      ],
+      "notes_zh": [
+        "匿名网页是 6000 token/天，但 API 没有 `sk-free-` key 直接拒。",
+        "官方文档「先买 token 再生成 key」与免费档说明并存，以控制台实际显示为准。",
+        "解除视频限制最低 $5/月。"
+      ],
+      "links": [
+        {
+          "label": "Console",
+          "url": "https://free.ai"
+        }
+      ]
+    }
   },
   {
     "name": "Pollinations",
@@ -45,6 +282,72 @@
     "gate": "免注册",
     "rating": "NPC",
     "gotcha": "按 IP 限速：图片 45 秒 1 张、文本 30 秒 1 条，超限直接 402；单图最大 768×768 且带 Pollinations logo；同 URL 命中缓存，seed 固定即同图；无 uptime 承诺",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "pollinations",
+      "title_en": "Pollinations",
+      "title_zh": "Pollinations",
+      "summary_en": "No key, no signup: images from a URL path, text from a URL path, plus an OpenAI-compatible endpoint. Rate limited per IP rather than per account.",
+      "summary_zh": "不要 key、不要注册：图片和文本都是拼 URL 就能拿，另有 OpenAI 兼容端点。限速按 IP 走，不按账号。",
+      "endpoint": "GET https://image.pollinations.ai/prompt/{prompt}  ·  GET https://text.pollinations.ai/{prompt}  ·  POST https://text.pollinations.ai/openai",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "Unlimited count, throttled by IP: 1 image / 45 s, 1 text / 30 s",
+      "free_zh": "不限张数，按 IP 限速：图片 45 秒 1 张、文本 30 秒 1 条",
+      "params": [
+        {
+          "name": "prompt",
+          "req": true,
+          "en": "Prompt in the path; URL-encode it.",
+          "zh": "提示词写在路径里，需 URL 编码。"
+        },
+        {
+          "name": "width / height",
+          "req": false,
+          "en": "Pixel size, capped at 768.",
+          "zh": "像素尺寸，上限 768。"
+        },
+        {
+          "name": "seed",
+          "req": false,
+          "en": "Same seed returns the same image from cache.",
+          "zh": "同一 seed 命中缓存返回同一张图。"
+        },
+        {
+          "name": "model",
+          "req": false,
+          "en": "Text side only; currently GPT-OSS 20B.",
+          "zh": "仅文本侧，目前是 GPT-OSS 20B。"
+        }
+      ],
+      "curl": "# 图片：直接把提示词拼进路径\ncurl -o cat.png 'https://image.pollinations.ai/prompt/a%20cat?width=768&height=768&seed=42'\n\n# 文本\ncurl 'https://text.pollinations.ai/explain%20quicksort'",
+      "js": "const img = `https://image.pollinations.ai/prompt/${encodeURIComponent('a cat wearing sunglasses')}?seed=7`;\ndocument.querySelector('img').src = img;\n\nconst txt = await (await fetch('https://text.pollinations.ai/' + encodeURIComponent('explain quicksort'))).text();",
+      "limits_en": [
+        "1 image per 45 s and 1 text request per 30 s per IP; over the line returns 402.",
+        "Images cap at 768x768 and carry the Pollinations logo.",
+        "No uptime commitment."
+      ],
+      "limits_zh": [
+        "每 IP 图片 45 秒 1 张、文本 30 秒 1 条，超限直接 402。",
+        "单图最大 768×768，且带 Pollinations logo。",
+        "没有 uptime 承诺。"
+      ],
+      "notes_en": [
+        "Everything is a GET on a URL, so it works from an `<img>` tag with zero JavaScript.",
+        "Identical URLs hit a cache — vary `seed` if you need a different result.",
+        "The OpenAI-compatible path is `POST https://text.pollinations.ai/openai`, body identical to OpenAI."
+      ],
+      "notes_zh": [
+        "全部是 URL 上的 GET，`<img>` 标签就能用，零 JavaScript。",
+        "相同 URL 命中缓存，要不同结果就换 `seed`。",
+        "OpenAI 兼容路径是 `POST https://text.pollinations.ai/openai`，body 与 OpenAI 一致。"
+      ],
+      "links": [
+        {
+          "label": "Homepage",
+          "url": "https://pollinations.ai"
+        }
+      ]
+    }
   }
 ]

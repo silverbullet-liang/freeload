@@ -7,7 +7,47 @@
     "group": "主流网盘",
     "rating": "顶级",
     "gotcha": "2025 年 11 月起下调了免费用户的月度流量额度，超额下载要付费（或按次买流量），「免费不限速」的旧口径已经不完全成立；分享文件免登录下载只对 100MB 以下生效，大文件接收方要登录或付费；明确禁止分享 torrent、含破解字样、翻墙类、涉外社交类文件与多层嵌套压缩包；重复文件只占一份容量（转存前可先查重）",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "123pan",
+      "title_en": "123 Pan (123云盘)",
+      "title_zh": "123 云盘",
+      "summary_en": "2 TB free on signup, no speed throttle, 100 GB per file, and share links that can expose a direct URL. The catch is traffic, not speed.",
+      "summary_zh": "注册送 2TB，上传下载不限速，单文件 100GB，分享能出直链。卡的是流量不是速度。",
+      "endpoint": "Web / desktop / mobile client — no public API for the free tier",
+      "auth_en": "Phone number",
+      "auth_zh": "手机号",
+      "free_en": "2 TB permanent, per-file 100 GB, speed not throttled; monthly traffic is capped",
+      "free_zh": "2TB 永久、单文件 100GB、不限速；月度流量有额度",
+      "params": [],
+      "curl": "# 没有开放 API。要拿直链：文件 → 分享 → 复制链接（可选择直链 / 自定义域名 / 防盗链）\n# 批量下载走桌面客户端多线程，实测比浏览器单线程快 5 倍左右",
+      "limits_en": [
+        "Free monthly download traffic was cut in November 2025; overage is billed or requires buying traffic.",
+        "Anonymous download of a shared file only works below 100 MB.",
+        "Files above 100 MB need one upload; there is no chunk-free workaround."
+      ],
+      "limits_zh": [
+        "2025-11 起下调免费用户月度流量，超额要付费或按次买流量。",
+        "分享文件免登录下载只对 100MB 以下生效。",
+        "单文件上限 100GB，超过只能拆包。"
+      ],
+      "notes_en": [
+        "Sharing torrents, anything with 破解 in the name, circumvention tools, or nested archives is a ban risk.",
+        "Duplicate content is stored once — checking before transfer saves quota.",
+        "Browser single-thread runs around 20 MB/s; the desktop client saturates the line near 100 MB/s."
+      ],
+      "notes_zh": [
+        "分享 torrent、含「破解」字样、翻墙类、多层嵌套压缩包都有封号风险。",
+        "重复文件只占一份容量，转存前先查重。",
+        "浏览器单线程约 20MB/s，桌面客户端多线程能到 100MB/s。"
+      ],
+      "links": [
+        {
+          "label": "Site",
+          "url": "https://www.123pan.com"
+        }
+      ]
+    }
   },
   {
     "name": "小飞机网盘",
@@ -17,7 +57,47 @@
     "group": "主流网盘",
     "rating": "人上人",
     "gotcha": "「不限速」是官方口径，实际有用户反馈免费账号下载大文件速度不理想，别当 CDN 用；免登录下载只覆盖 500MB 以内，且排除视频与 APK；免费额度实际是 10GB 起，1TB/2TB 要靠任务堆，宣传页容易让人误读；存储是服务商持钥的 AES-256，不是端到端加密，私密资料自己先压加密包",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "feijipan",
+      "title_en": "Feijipan (小飞机网盘)",
+      "title_zh": "小飞机网盘",
+      "summary_en": "10 GB free that grows to 1-2 TB through check-ins and invites, advertised as never throttled, with magnet/BT offline download and WebDAV.",
+      "summary_zh": "免费 10GB 起步，签到邀请能堆到 1TB～2TB；宣称永不限速，支持磁力/BT 离线与 WebDAV。",
+      "endpoint": "Web / Windows / Android / iOS client — WebDAV available in settings",
+      "auth_en": "Phone number",
+      "auth_zh": "手机号",
+      "free_en": "10 GB base, expandable to 1-2 TB via tasks; no member tier needed for speed",
+      "free_zh": "10GB 基础，做任务可扩到 1TB～2TB；不限速不需要会员",
+      "params": [],
+      "curl": "# 没有公开 API。WebDAV 在客户端「设置」里开启，拿到地址与专用密码后用任意 WebDAV 客户端挂载\n# 磁力/BT 离线：新建任务 → 粘贴磁力链接 → 存到网盘",
+      "limits_en": [
+        "Anonymous download covers only files under 500 MB, and excludes video and APK.",
+        "\"Never throttled\" is a marketing claim; users report slow large-file downloads on free accounts.",
+        "Storage is AES-256 with provider-held keys — not end-to-end."
+      ],
+      "limits_zh": [
+        "免登录下载只覆盖 500MB 以内，且排除视频与 APK。",
+        "「永不限速」是宣传口径，有用户反馈免费号下大文件速度不理想。",
+        "存储是服务商持钥的 AES-256，不是端到端加密。"
+      ],
+      "notes_en": [
+        "The 1 TB / 2 TB headline requires completing tasks — the real starting point is 10 GB.",
+        "30-day recycle bin, so a mistaken delete is recoverable.",
+        "Do not treat it as a CDN: no SLA and the throttle policy can change."
+      ],
+      "notes_zh": [
+        "1TB / 2TB 的宣传要靠任务堆，真实起点是 10GB。",
+        "回收站保留 30 天，误删能救回来。",
+        "别当 CDN 用：没有 SLA，限速政策也可能变。"
+      ],
+      "links": [
+        {
+          "label": "Site",
+          "url": "https://www.feijipan.com"
+        }
+      ]
+    }
   },
   {
     "name": "蓝奏云",
@@ -27,7 +107,47 @@
     "group": "主流网盘",
     "rating": "人上人",
     "gotcha": "单文件 100MB 是硬门槛，大文件只能分卷；分享域名常变（lanzou.com / lanzoui / lanzoux / lanzouj），打不开就把二级域名的字母换一下试；免费账号在手机端分享 APK 受限；平台对投诉与违规内容审核很严，链接被封后无法恢复",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "lanzou",
+      "title_en": "Lanzou Cloud (蓝奏云)",
+      "title_zh": "蓝奏云",
+      "summary_en": "No total storage cap, 100 MB per file, and the friendliest download experience around: no login, no captcha, no speed limit.",
+      "summary_zh": "总容量不设上限，单文件 100MB，下载体验最舒服：免登录、免验证码、不限速。",
+      "endpoint": "Web upload / share page — no official public API",
+      "auth_en": "Phone number",
+      "auth_zh": "手机号",
+      "free_en": "Unlimited total storage, 100 MB per file",
+      "free_zh": "总容量无上限，单文件 100MB",
+      "params": [],
+      "curl": "# 没有官方开放接口。第三方解析靠抓分享页里的 iframe 与 ajaxm.php 参数，随时可能失效\n# 官方分享页形如 https://wwxx.lanzouj.com/iXXXXXX（前缀会变）",
+      "limits_en": [
+        "100 MB per file is a hard ceiling.",
+        "Share domains rotate between lanzou.com / lanzoui / lanzoux / lanzouj.",
+        "APK sharing from the mobile app is restricted on free accounts."
+      ],
+      "limits_zh": [
+        "单文件 100MB 是硬上限。",
+        "分享域名在 lanzou.com / lanzoui / lanzoux / lanzouj 之间轮换。",
+        "免费账号在手机端分享 APK 受限。"
+      ],
+      "notes_en": [
+        "If a share link fails, swap the second-level domain letters before assuming the file is gone.",
+        "Moderation is strict on reported content; a blocked link cannot be recovered.",
+        "Third-party direct-link APIs break whenever Lanzou changes its share page — do not hardcode one."
+      ],
+      "notes_zh": [
+        "分享链接打不开，先把二级域名的字母换一遍，别急着认定文件没了。",
+        "对举报内容审核很严，链接被封无法恢复。",
+        "第三方直链解析会在蓝奏改版时失效，别把某一家硬编码进业务。"
+      ],
+      "links": [
+        {
+          "label": "Site",
+          "url": "https://www.lanzou.com"
+        }
+      ]
+    }
   },
   {
     "name": "豆包 AI 云盘",
@@ -37,7 +157,45 @@
     "group": "豆包生态",
     "rating": "顶级",
     "gotcha": "2026-06-22 起已经正式条款化，不是「规则没说明」：普通账号 5TB 封顶，此前的「无限容量」活动 6-30 已结束；只收文档和图片，视频、安装包传不上去；超 5TB 要买扩容（单价未公布）；底层存储由飞书科技提供，定位是「AI 功能配套」，别当主力备份盘",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "doubao-drive",
+      "title_en": "Doubao AI Drive",
+      "title_zh": "豆包 AI 云盘",
+      "summary_en": "Storage bundled inside the Doubao app for feeding documents to the assistant. Formally specified since June 2026, capped at 5 TB, documents and images only.",
+      "summary_zh": "豆包 APP 内自带的云盘，用来喂文档给助手。2026-06 起正式条款化，5TB 封顶，只收文档与图片。",
+      "endpoint": "Inside the Doubao app (no standalone API)",
+      "auth_en": "Doubao account (phone number)",
+      "auth_zh": "豆包账号（手机号）",
+      "free_en": "5 TB ceiling; 100 MB per file, 200 files per batch",
+      "free_zh": "5TB 封顶；单文件 100MB、单次最多 200 个",
+      "params": [],
+      "curl": "# 打开豆包 APP → 云盘 / 文件 → 上传\n# 只接受文档与图片；视频、安装包传不上去",
+      "limits_en": [
+        "5 TB hard ceiling since the rules were formalized in June 2026 — the old \"unlimited\" campaign ended 30 June.",
+        "Documents and images only; video and installers are rejected.",
+        "100 MB per file, 200 files per batch."
+      ],
+      "limits_zh": [
+        "2026-06 条款化后 5TB 封顶，此前的「无限容量」活动 6-30 已结束。",
+        "只收文档与图片，视频与安装包传不上去。",
+        "单文件 100MB，单次最多 200 个。"
+      ],
+      "notes_en": [
+        "Going above 5 TB requires buying expansion; pricing is not published.",
+        "Underlying storage is provided by Feishu — treat it as an AI feature, not a backup drive."
+      ],
+      "notes_zh": [
+        "超过 5TB 要买扩容，单价未公布。",
+        "底层存储由飞书提供，定位是「AI 功能配套」，别当主力备份盘。"
+      ],
+      "links": [
+        {
+          "label": "Doubao",
+          "url": "https://www.doubao.com"
+        }
+      ]
+    }
   },
   {
     "name": "AI 对话当网盘（网页版）",
@@ -47,6 +205,50 @@
     "group": "偏门玩法",
     "rating": "顶级",
     "gotcha": "分享 != 整库外发：分享会话时勾选具体消息，生成公开链接，等于只把某个子文件夹发出去——Kimi 社区里大量作品就是这么传的；单文件有硬上限（DeepSeek 网页版 100MB），视频、安装包传不上去，改后缀加 .txt 能骗过前端校验，下载后记得改回来；能搜：对话名和消息内容都能搜，等于自带全文检索，但文件名不保证被索引，命名时把关键词写进消息正文；分享链接跟着会话走，会话删了链接就废，官方也没承诺长期保存；千问、豆包的附件上限与保留策略各不相同，换平台前先看输入框提示",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "chat-as-drive",
+      "title_en": "Chat as a drive (web)",
+      "title_zh": "AI 对话当网盘（网页版）",
+      "summary_en": "Upload attachments in a web chat and never clean up: one conversation is a folder, one message is a subfolder. Searchable, shareable, no cumulative cap.",
+      "summary_zh": "网页对话里传附件从不清理：一个会话当一个文件夹，一条消息当一个子文件夹。能搜、能分享，没有累积上限。",
+      "endpoint": "Any web chat with attachments — DeepSeek, Qwen, Doubao",
+      "auth_en": "Phone number (per platform)",
+      "auth_zh": "手机号（各平台各自注册）",
+      "free_en": "No cumulative file or conversation limit; per-file caps apply",
+      "free_zh": "没有累积文件数与总量上限；单文件有上限",
+      "params": [],
+      "curl": "# 没有 API。手动流程：\n# 1. 新建会话，命名成「项目名」← 这就是文件夹\n# 2. 每条消息传一批文件，正文写关键词 ← 这条消息就是子文件夹，正文就是索引\n# 3. 要外发：分享会话 → 勾选具体消息 → 生成公开链接",
+      "limits_en": [
+        "DeepSeek web: up to 50 files per message, 100 MB each.",
+        "Video and installers are rejected; renaming to `.txt` fools the client-side check only.",
+        "Sharing follows the conversation: delete it and the link dies."
+      ],
+      "limits_zh": [
+        "DeepSeek 网页版：单次最多 50 个、单个 ≤100MB。",
+        "视频与安装包被拒，改后缀加 .txt 只能骗过前端校验。",
+        "分享链接跟着会话走，会话删了链接就废。"
+      ],
+      "notes_en": [
+        "Search covers conversation titles and message text — put the keywords in the message body, not only in the filename.",
+        "Sharing is message-level, not library-level: tick specific messages to publish only that subfolder.",
+        "Qwen and Doubao have different per-file caps and retention; check the input box hint before relying on them."
+      ],
+      "notes_zh": [
+        "搜索覆盖对话名与消息正文 —— 把关键词写进正文，别只写在文件名上。",
+        "分享是消息级的：勾选具体消息，等于只把某个子文件夹发出去。",
+        "千问、豆包的附件上限与保留策略各不相同，用前先看输入框提示。"
+      ],
+      "links": [
+        {
+          "label": "DeepSeek",
+          "url": "https://chat.deepseek.com"
+        },
+        {
+          "label": "Qwen",
+          "url": "https://chat.qwen.ai"
+        }
+      ]
+    }
   }
 ]

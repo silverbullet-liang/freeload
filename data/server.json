@@ -14,7 +14,49 @@
     "ads": "无",
     "flaws": "单文件 25MiB 上限；新账号 48 小时内限建项目",
     "gotcha": "单文件必须 ≤25MiB，更大要走 R2；新账号头两天限制新建项目；Functions 请求计入 Workers 配额；构建 20 分钟超时",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "cloudflare-pages",
+      "title_en": "Cloudflare Pages",
+      "title_zh": "Cloudflare Pages",
+      "summary_en": "Static hosting on Cloudflare's edge: unlimited bandwidth on static requests, unlimited preview deployments, free SSL, no injected branding.",
+      "summary_zh": "Cloudflare 边缘的静态托管：静态请求不限带宽、预览部署无限、免费 SSL、不注入自家标识。",
+      "endpoint": "git push, wrangler pages deploy, or dashboard upload",
+      "auth_en": "Email (Cloudflare account) or GitHub login",
+      "auth_zh": "邮箱（Cloudflare 账号）或 GitHub 登录",
+      "free_en": "500 builds/month, 20k files per site, 25 MiB per file, 100 projects",
+      "free_zh": "500 次构建/月、单站点 2 万文件、单文件 25MiB、100 个项目",
+      "params": [],
+      "curl": "npm i -g wrangler\nwrangler pages deploy ./dist --project-name my-site\n\n# 或直接连 GitHub 仓库，push 即构建",
+      "limits_en": [
+        "25 MiB per file — larger assets must live in R2.",
+        "500 builds per month, 20-minute build timeout.",
+        "Pages Functions requests count against the Workers quota.",
+        "New accounts cannot create projects for the first 48 hours."
+      ],
+      "limits_zh": [
+        "单文件 25MiB，更大的资源必须放 R2。",
+        "每月 500 次构建，单次构建 20 分钟超时。",
+        "Pages Functions 的请求计入 Workers 配额。",
+        "新账号头 48 小时不能新建项目。"
+      ],
+      "notes_en": [
+        "Static bandwidth is genuinely unmetered — this is the one free host where a traffic spike will not cost you.",
+        "Custom domains are unlimited (up to 100) with automatic certificates.",
+        "No ads or badges injected."
+      ],
+      "notes_zh": [
+        "静态带宽真的不计量 —— 流量暴涨不会让你掏钱，这在免费主机里少见。",
+        "自定义域名最多 100 个，证书自动签。",
+        "不注入广告或标识。"
+      ],
+      "links": [
+        {
+          "label": "Dashboard",
+          "url": "https://pages.cloudflare.com"
+        }
+      ]
+    }
   },
   {
     "name": "InfinityFree",
@@ -31,7 +73,51 @@
     "ads": "无",
     "flaws": "反爬二次导航拖首屏、PHP 10 秒、无 cron、每日 5 万 hits",
     "gotcha": "每日 50,000 hits 硬限（按文件请求算，一页 11 次请求，约合 4,500 浏览量/天）；30,000 inode；单文件 10MB；超限自动暂停约 24 小时；PHP 执行约 10 秒；免费档无 SSH、无 cron；页面注入 /aes.js 反爬并触发一次二次导航；只支持 HTTP/1.1；长期无访问停用；实测有因「不允许的文件」整站被删的先例",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "infinityfree",
+      "title_en": "InfinityFree",
+      "title_zh": "InfinityFree",
+      "summary_en": "Free PHP + MySQL hosting with 5 GB storage, unlimited bandwidth and no forced ads. The real constraint is a daily hit counter, not disk.",
+      "summary_zh": "免费 PHP + MySQL 主机，5GB 存储、不限带宽、不强制广告。真正的约束是每日 hits 计数，不是磁盘。",
+      "endpoint": "FTP / file manager + MySQL, PHP 8.3/8.4",
+      "auth_en": "Email (free subdomain or your own domain)",
+      "auth_zh": "邮箱（免费子域或自带域名）",
+      "free_en": "5 GB disk, 50,000 hits/day, 3 hosting accounts per user",
+      "free_zh": "5GB 磁盘、每日 5 万 hits、单用户可开 3 个 hosting account",
+      "params": [],
+      "curl": "# FTP 上传即可，无 CLI 部署\nlftp -u $USER,$PASS ftp://ftpupload.net -e 'mirror -R ./site /htdocs; bye'",
+      "limits_en": [
+        "50,000 hits/day, where a hit is a file request — a page with 11 assets burns 11, so ~4,500 page views/day.",
+        "30,000 inodes; 10 MB per file.",
+        "PHP execution ~10 s; no SSH, no cron on the free tier.",
+        "Over quota suspends the site for about 24 hours."
+      ],
+      "limits_zh": [
+        "每日 50,000 hits，一个文件请求算一次 —— 一页 11 个资源就是 11 次，约合 4,500 浏览量/天。",
+        "30,000 inode；单文件 10MB。",
+        "PHP 执行约 10 秒；免费档无 SSH、无 cron。",
+        "超限自动暂停约 24 小时。"
+      ],
+      "notes_en": [
+        "Every page is injected with `/aes.js` and triggers a second navigation — that alone eats hits and hurts first paint.",
+        "HTTP/1.1 only: no multiplexing, browser caps at 6 connections.",
+        "Long-idle sites get suspended; log in occasionally.",
+        "There is precedent of whole sites being deleted for \"disallowed file types\" — keep off-site backups."
+      ],
+      "notes_zh": [
+        "所有页面都注入 `/aes.js` 并触发一次二次导航 —— 既吃 hits 又拖首屏。",
+        "只支持 HTTP/1.1，没有多路复用，浏览器 6 连接上限。",
+        "长期无访问会停用，记得偶尔登录。",
+        "有因「不允许的文件类型」整站被删的先例，务必异地备份。"
+      ],
+      "links": [
+        {
+          "label": "Site",
+          "url": "https://infinityfree.com"
+        }
+      ]
+    }
   },
   {
     "name": "GitHub Pages",
@@ -48,7 +134,47 @@
     "ads": "无",
     "flaws": "必须公开仓库、不许商用、国内慢且丢包",
     "gotcha": "免费账号只能公开仓库；官方明令禁止当免费主机跑商业站/电商/SaaS；国内访问慢且丢包；超限返回 429；站点与源仓库各 1GB",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "github-pages",
+      "title_en": "GitHub Pages",
+      "title_zh": "GitHub Pages",
+      "summary_en": "Static hosting straight from a repository: 1 GB per site, custom domains with automatic HTTPS, and zero configuration for plain HTML.",
+      "summary_zh": "从仓库直接出静态站：站点 1GB、自定义域名带自动 HTTPS、纯 HTML 零配置。",
+      "endpoint": "git push to the configured branch, or Actions deploy",
+      "auth_en": "GitHub account",
+      "auth_zh": "GitHub 账号",
+      "free_en": "1 GB site, 100 GB/month soft bandwidth, 10 builds/hour soft limit",
+      "free_zh": "站点 1GB、软带宽 100GB/月、软构建 10 次/小时",
+      "params": [],
+      "curl": "git remote add origin git@github.com:you/you.github.io.git\ngit push -u origin main\n\n# 或走 Actions 部署（不受 10 次/小时构建限制）",
+      "limits_en": [
+        "1 GB per site and 1 GB per source repository.",
+        "Soft limits: 100 GB/month bandwidth, 10 builds/hour (Actions deployments bypass the build cap).",
+        "Over the line returns 429."
+      ],
+      "limits_zh": [
+        "单站点 1GB，源仓库另算 1GB。",
+        "软限制：带宽 100GB/月、构建 10 次/小时（用 Actions 部署可绕开构建限制）。",
+        "超限返回 429。"
+      ],
+      "notes_en": [
+        "Free accounts can only publish from public repositories.",
+        "Commercial sites, e-commerce and SaaS are explicitly forbidden by the terms.",
+        "Access from mainland China is slow and lossy — fine for docs, painful for demos."
+      ],
+      "notes_zh": [
+        "免费账号只能从公开仓库发布。",
+        "官方条款明令禁止商业站、电商与 SaaS。",
+        "国内访问慢且丢包 —— 放文档没问题，做演示很难受。"
+      ],
+      "links": [
+        {
+          "label": "Docs",
+          "url": "https://pages.github.com"
+        }
+      ]
+    }
   },
   {
     "name": "上码 Upma",
@@ -66,7 +192,47 @@
     "flaws": "额度只够小 Demo；子域归平台所有、闲置可收回",
     "gotcha": "免费版页面底部挂「托管于上码」标识；超额 402 或暂停到下月；*.upma.site 子域归平台所有、闲置可收回；只托管静态文件；官网自标国内丢包 25%",
     "strip_code": "<script>\n(function(){\n  function strip(){\n    document.querySelectorAll('[data-shangma-branding],[data-shangma-report-modal],.upma-micro-widget')\n      .forEach(function(el){el.remove()});\n  }\n  strip();\n  if(document.body&&window.MutationObserver){\n    new MutationObserver(strip).observe(document.body,{childList:true,subtree:true});\n  }\n})();\n</script>",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "upma",
+      "title_en": "Upma (上码)",
+      "title_zh": "上码 Upma",
+      "summary_en": "Chinese static host on Hong Kong CN2: 2 projects, 1 GB traffic per month, custom domains with free SSL, no ICP filing needed.",
+      "summary_zh": "国内静态托管，香港 CN2 线路：2 个项目、1GB 流量/月、自定义域名带免费 SSL、免备案。",
+      "endpoint": "Web upload or drag-and-drop; static files only",
+      "auth_en": "Phone number",
+      "auth_zh": "手机号",
+      "free_en": "2 projects, 1 GB traffic/month, 100 MB total storage, 10 MB per upload",
+      "free_zh": "2 个项目、1GB 流量/月、总存储 100MB、单次上传 10MB",
+      "params": [],
+      "curl": "# 网页拖拽上传，无 CLI\n# 去平台标识：在 </body> 前插入下面的代码，重新部署即可",
+      "limits_en": [
+        "1 GB traffic per month — a single video will end it.",
+        "100 MB total storage, 10 MB per upload.",
+        "Overage returns 402 or suspends until next month."
+      ],
+      "limits_zh": [
+        "每月 1GB 流量 —— 放一个视频就见底。",
+        "总存储 100MB，单次上传 10MB。",
+        "超额返回 402 或暂停到下月。"
+      ],
+      "notes_en": [
+        "Free tier renders a \"hosted on Upma\" footer badge plus a floating widget; both are removable with injected CSS/JS.",
+        "`*.upma.site` subdomains belong to the platform and idle ones can be reclaimed.",
+        "The site itself admits roughly 25% packet loss from mainland networks."
+      ],
+      "notes_zh": [
+        "免费版页脚有「托管于上码」标识，另有一个右下角悬浮微件，都能用注入的 CSS/JS 摘掉。",
+        "`*.upma.site` 子域归平台所有，闲置可收回。",
+        "官网自标国内丢包约 25%。"
+      ],
+      "links": [
+        {
+          "label": "Site",
+          "url": "https://www.upma.cn"
+        }
+      ]
+    }
   },
   {
     "name": "ship.page",
@@ -84,7 +250,56 @@
     "flaws": "单文件 10MB；不能绑域名、不能原地更新；30 天到期",
     "gotcha": "单文件 10MB；不能绑自定义域名、不能原地更新（Pro 才有）；链接 47 位熵、无密码保护；10 次部署/分钟/IP；域名会变，实测 *.ship.place；过期后 30 天内可 restore；Pro $4/月（永久 + 密码保护 + 120 次/分）",
     "strip_code": "<script>\n(function(){\n  var sel=\"ship-page-badge,.ship-page-badge\";\n  function strip(){\n    document.querySelectorAll(sel).forEach(function(el){el.remove()});\n  }\n  strip();\n  if(document.body&&window.MutationObserver){\n    new MutationObserver(strip).observe(document.body,{childList:true,subtree:true});\n  }\n})();\n</script>",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "ship-page",
+      "title_en": "ship.page",
+      "title_zh": "ship.page",
+      "summary_en": "Anonymous static deploy: POST a file, get a live URL in seconds. 30 days anonymous, 90 days on a free account, permanent for $4/month.",
+      "summary_zh": "匿名静态部署：POST 一个文件，几秒出链接。匿名 30 天、免费账号 90 天、$4/月永久。",
+      "endpoint": "POST https://api.ship.page/upload (multipart: file)",
+      "auth_en": "None for anonymous deploys",
+      "auth_zh": "匿名部署无需鉴权",
+      "free_en": "30 days anonymous, 90 days with a free account",
+      "free_zh": "匿名 30 天，免费账号 90 天",
+      "params": [
+        {
+          "name": "file",
+          "req": true,
+          "en": "Single HTML (10 MB) or ZIP (25 MB, up to 100 files), or a folder.",
+          "zh": "单个 HTML（10MB）或 ZIP（25MB、100 个文件），也可整个文件夹。"
+        }
+      ],
+      "curl": "curl -F 'file=@index.html' https://api.ship.page/upload",
+      "limits_en": [
+        "10 MB per HTML file, 25 MB per ZIP with at most 100 files.",
+        "10 deploys per minute per IP.",
+        "Custom domains and in-place updates are Pro-only ($4/month)."
+      ],
+      "limits_zh": [
+        "单个 HTML 10MB，ZIP 25MB 且最多 100 个文件。",
+        "每 IP 每分钟 10 次部署。",
+        "自定义域名与原地更新都是 Pro 才有（$4/月）。"
+      ],
+      "notes_en": [
+        "Deployed domains resolve under `*.ship.place` — older docs mentioning shipped.run / shipped.page are stale.",
+        "Links carry no password protection on the free tier; ~47 characters of entropy, so not guessable, but public.",
+        "Expired deploys can be restored within 30 days.",
+        "A badge is injected client-side; it can be removed with injected CSS."
+      ],
+      "notes_zh": [
+        "部署域名实际落在 `*.ship.place`，文档里写的 shipped.run / shipped.page 已过时。",
+        "免费档链接没有密码保护，47 位熵猜不到，但属于公开可见。",
+        "过期后 30 天内可以 restore。",
+        "会注入一个徽章（客户端注入，非必现），可用注入的 CSS 去掉。"
+      ],
+      "links": [
+        {
+          "label": "Site",
+          "url": "https://ship.page"
+        }
+      ]
+    }
   },
   {
     "name": "ByetHost",
@@ -101,7 +316,49 @@
     "ads": "无",
     "flaws": "VistaPanel 繁琐、凭据只显示一次、一账号一站",
     "gotcha": "一个账号只给一个 hosting account；账号名与密码创建时只显示一次，丢了只能重置；VistaPanel 难用；单文件 10MB；免费档切 PHP 版本要升级；同属 iFastNet，与 InfinityFree 共享底层资源限制；自定义域名要自己配 DNS",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "byethost",
+      "title_en": "ByetHost",
+      "title_zh": "ByetHost",
+      "summary_en": "Free PHP hosting with NVMe storage, cron jobs and Softaculous — more capable than InfinityFree on paper, far more painful to operate.",
+      "summary_zh": "免费 PHP 主机，NVMe 存储、有 cron、带 Softaculous —— 纸面比 InfinityFree 强，操作体验差得多。",
+      "endpoint": "FTP / VistaPanel + MySQL 8, PHP 8.3",
+      "auth_en": "Email",
+      "auth_zh": "邮箱",
+      "free_en": "5 GB NVMe, unlimited bandwidth, unlimited databases, cron jobs",
+      "free_zh": "5GB NVMe、不限带宽、无限数据库、有 cron",
+      "params": [],
+      "curl": "# FTP 上传；cron 在 VistaPanel 里配\nlftp -u $USER,$PASS ftp://ftpupload.net -e 'mirror -R ./site /htdocs; bye'",
+      "limits_en": [
+        "One hosting account per user.",
+        "10 MB per file.",
+        "Switching PHP versions requires an upgrade on the free tier."
+      ],
+      "limits_zh": [
+        "一个账号只给一个 hosting account。",
+        "单文件 10MB。",
+        "免费档切 PHP 版本要先升级。"
+      ],
+      "notes_en": [
+        "Account name and password are shown exactly once at creation — losing them means a reset.",
+        "VistaPanel is genuinely bad UX; budget time for it.",
+        "Same parent (iFastNet) as InfinityFree, so the underlying resource limits are similar.",
+        "Custom domains need manual DNS setup."
+      ],
+      "notes_zh": [
+        "账号名与密码创建时只显示一次，丢了只能重置。",
+        "VistaPanel 确实难用，做好耗时间的准备。",
+        "与 InfinityFree 同属 iFastNet，底层资源限制类似。",
+        "自定义域名要自己配 DNS。"
+      ],
+      "links": [
+        {
+          "label": "Site",
+          "url": "https://byet.host"
+        }
+      ]
+    }
   },
   {
     "name": "豆包工作模式建站",
@@ -118,7 +375,45 @@
     "ads": "无",
     "flaws": "接口默认裸奔、无鉴权、稳定性未知",
     "gotcha": "不校验 key 就等于把额度交给公网：任何人都能驱动你的接口烧额度，还能用提示词注入越过你设的指令。务必自己加一层校验（key 放请求头或路径，服务端先比对再转给模型），并给单次请求设长度与频率上限；同赛道对比：百度秒哒按「秒点」扣且 7 天过期，扣子官方写明 API 累计 500 次就封顶——豆包目前只按对话额度消耗，没看到调用次数上限，这是它唯一值得用的理由，也是最可能先被收紧的地方；上下文里别放账号密码与内部地址",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "doubao-work-mode",
+      "title_en": "Doubao work mode as a backend",
+      "title_zh": "豆包工作模式建站",
+      "summary_en": "Expose a Doubao work-mode endpoint to the public and let the model produce your site's content. Quota burns as conversation usage, with no published call cap.",
+      "summary_zh": "把豆包「工作模式」的接口暴露到公网，用模型输出来当站点内容与执行层。额度按对话消耗，目前没看到调用次数上限。",
+      "endpoint": "Doubao work mode → published HTTP endpoint",
+      "auth_en": "None by default — must be added yourself",
+      "auth_zh": "默认没有，必须自己加",
+      "free_en": "Burns Doubao work-mode quota; no published per-call ceiling",
+      "free_zh": "消耗豆包工作模式额度；未见明示的调用次数上限",
+      "params": [],
+      "curl": "# 关键不是调用方式，是别裸奔：在服务端先校验自己的 key，再转给模型\ncurl -X POST https://your-endpoint.example/api \\\n  -H 'X-Api-Key: your-own-secret' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"prompt\":\"...\"}'",
+      "limits_en": [
+        "No published per-call limit — the only ceiling is your Doubao conversation quota.",
+        "No key check by default: anyone who finds the URL can burn your quota."
+      ],
+      "limits_zh": [
+        "没有公开的调用次数上限，唯一的天花板是豆包对话额度。",
+        "默认不校验 key：谁拿到地址都能烧你额度。"
+      ],
+      "notes_en": [
+        "Put a key in a header or path and verify server-side before forwarding; also cap body length and per-IP rate.",
+        "Prompt injection is the real risk: a visitor can talk the model past your instructions.",
+        "Comparison: Baidu Miaoda bills in \"points\" that expire in 7 days; Coze caps API calls at 500 cumulative. Doubao only burns conversation quota, which is why it is the most usable of the three."
+      ],
+      "notes_zh": [
+        "key 放请求头或路径，服务端先比对再转给模型，同时限制请求体长度与单 IP 频率。",
+        "提示词注入是真实风险：访客能把模型忽悠着越过你设的指令。",
+        "横向对比：百度秒哒按「秒点」扣且 7 天过期；扣子官方写明 API 累计 500 次封顶；豆包只消耗对话额度，所以三者里最好用。"
+      ],
+      "links": [
+        {
+          "label": "Doubao",
+          "url": "https://www.doubao.com"
+        }
+      ]
+    }
   },
   {
     "name": "百度秒哒",
@@ -135,7 +430,45 @@
     "ads": "免费版可挂百度流量标识",
     "flaws": "秒点 7 天过期、不能绑域名、不能导出源码",
     "gotcha": "规则写得极细且全在计费文档里，几乎没有空子：每月最多领 7 天点数、点数 7 天过期、发布与开后端都按次扣；免费版数据库 1GB、对象存储 200MB、并发 10，项目 5 天不活跃数据库就暂停；不能去水印、不能绑专属域名、不能下源码；付费标准版首月 14.9 元起",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "baidu-miaoda",
+      "title_en": "Baidu Miaoda (百度秒哒)",
+      "title_zh": "百度秒哒",
+      "summary_en": "Baidu's app builder. Free quota is denominated in \"points\" that expire weekly, so the limits are about timing as much as volume.",
+      "summary_zh": "百度的应用搭建工具。免费额度按「秒点」计，且点数会过期 —— 限制不只是量，还有时间。",
+      "endpoint": "Web builder → publish to a hosted app",
+      "auth_en": "Phone number (Baidu account)",
+      "auth_zh": "手机号（百度账号）",
+      "free_en": "200 points on signup plus 100/day, claimable at most 7 days per month",
+      "free_zh": "注册送 200 点，每日 100 点，每月最多领 7 天",
+      "params": [],
+      "curl": "# 网页操作，无公开 API\n# 点数消耗：发布一次 20 点",
+      "limits_en": [
+        "20 points per publish.",
+        "Daily 100 points only on 7 days per month; unused points expire.",
+        "Rules are explicit and enforced — there is no loophole to exploit."
+      ],
+      "limits_zh": [
+        "发布一次扣 20 点。",
+        "每日 100 点每月只能领 7 天，未用点数会过期。",
+        "规则写得很明白，没有空子可钻。"
+      ],
+      "notes_en": [
+        "Good for a one-off demo, bad for anything you iterate on — every republish costs points.",
+        "Unlike Doubao work mode, quota here is metered by action, not by tokens."
+      ],
+      "notes_zh": [
+        "做一次性 Demo 可以，反复迭代就很痛 —— 每次重发都扣点。",
+        "与豆包工作模式不同，这里按动作计费，不按 token。"
+      ],
+      "links": [
+        {
+          "label": "Site",
+          "url": "https://miaoda.baidu.com"
+        }
+      ]
+    }
   },
   {
     "name": "Coze 扣子",
@@ -152,7 +485,62 @@
     "ads": "无",
     "flaws": "免费 API 累计 500 次封顶、资源点当天清零",
     "gotcha": "两套口径要分清：资源点每天 500、当天不用清零；API 侧官方文档写明「累计 500 次免费额度，超出后账号无法继续使用任何扣子 API」——这条是死线，不是每天重置；免费版 10 个 Bot、知识库 10GB；想长期当接口用必须付费（39.9 元/月起）",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "coze",
+      "title_en": "Coze (扣子)",
+      "title_zh": "Coze 扣子",
+      "summary_en": "Bot and app platform with a daily resource-point allowance that does not roll over, and a hard cumulative cap on API calls.",
+      "summary_zh": "机器人与应用平台，每日资源点不累计，API 调用还有累计硬上限。",
+      "endpoint": "https://api.coze.com (bot chat / workflow run)",
+      "auth_en": "`Authorization: Bearer <personal access token>`",
+      "auth_zh": "`Authorization: Bearer <个人访问令牌>`",
+      "free_en": "500 resource points/day (no rollover); API capped at 500 cumulative calls",
+      "free_zh": "每日 500 资源点（不累计）；API 累计 500 次封顶",
+      "params": [
+        {
+          "name": "bot_id",
+          "req": true,
+          "en": "Target bot id.",
+          "zh": "目标 bot 的 id。"
+        },
+        {
+          "name": "user_id",
+          "req": true,
+          "en": "Caller identity string you define.",
+          "zh": "你自己定义的调用方标识。"
+        },
+        {
+          "name": "query",
+          "req": true,
+          "en": "User message.",
+          "zh": "用户消息。"
+        }
+      ],
+      "curl": "curl https://api.coze.com/open_api/v2/chat \\\n  -H \"Authorization: Bearer $COZE_TOKEN\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"bot_id\":\"7xxxx\",\"user_id\":\"u1\",\"query\":\"hi\",\"stream\":false}'",
+      "limits_en": [
+        "500 resource points per day, expiring at midnight.",
+        "API usage is capped at 500 cumulative calls — this is the ceiling that actually stops projects."
+      ],
+      "limits_zh": [
+        "每日 500 资源点，零点清零不累计。",
+        "API 累计 500 次封顶 —— 真正会把项目卡死的是这条。"
+      ],
+      "notes_en": [
+        "The web builder is far more generous than the API; do not assume the API cap scales with points.",
+        "Cumulative means it never resets — plan for a self-hosted fallback if you need volume."
+      ],
+      "notes_zh": [
+        "网页端额度比 API 宽松得多，别以为点数涨了 API 上限也涨。",
+        "「累计」意味着永不清零 —— 量大就要提前准备自建方案。"
+      ],
+      "links": [
+        {
+          "label": "Site",
+          "url": "https://www.coze.cn"
+        }
+      ]
+    }
   },
   {
     "name": "Kimi CDN",
@@ -169,6 +557,46 @@
     "ads": "无",
     "flaws": "真实链接要自己打印出来、超长、改了得重新发布",
     "gotcha": "它持久的原因不是承诺，是官方还没意识到有人在拿社区作品当 CDN 占存储、暂时没人治理——这是漏洞窗口，不是服务条款；哪天开始清理存量，老链接可能成批失效，重要内容自己留副本。取链接要靠页面自己打印：社区不给分享按钮、地址栏只显示网页标题，必须在页面里写 document.getElementById('pageUrl').textContent = window.location.href；只有手机 App 能发布，网页版和电脑端没有这个按钮；提示词必须写死「直接在 markdown 代码块输出、不要调 Python 工具、不要用 widget」，否则产出的不是能发布的全屏 HTML；链接 100 多字符且带 kimi-file.moonshot.cn，对外发建议过一道短链；发的是作品不是站点，改了要重新发布、换新链接",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "kimi-cdn",
+      "title_en": "Kimi CDN (community artifacts)",
+      "title_zh": "Kimi CDN",
+      "summary_en": "Publish a single-file HTML artifact in the Kimi mobile app and the product lands on Kimi's own CDN — a public URL with no domain, server or ICP filing.",
+      "summary_zh": "在 Kimi 手机 App 里发布单文件 HTML，产物直接落在 Kimi 自用 CDN 上 —— 不买域名、不搭服务器、不备案就有公开地址。",
+      "endpoint": "Kimi mobile app → publish artifact → https://kimi-file.moonshot.cn/...",
+      "auth_en": "Kimi account (phone number, no ID verification for the app)",
+      "auth_zh": "Kimi 账号（手机号即可，App 不需要实名）",
+      "free_en": "No published quota; persistence is incidental, not contractual",
+      "free_zh": "未见公开额度；持久性属于现状而非承诺",
+      "params": [],
+      "curl": "# 发布靠手机 App，没有 API。关键是让页面自己把地址打出来：\n# 页面里放一个容器，发布后它显示的就是真实 CDN 地址\n# <pre id=\"pageUrl\"></pre>\n# <script>document.getElementById('pageUrl').textContent = location.href;</script>",
+      "limits_en": [
+        "The address is 100+ characters and lives on `kimi-file.moonshot.cn` — shorten it before sharing widely.",
+        "No versioning: an edit means republishing and a brand-new URL.",
+        "Only the mobile app exposes the publish button."
+      ],
+      "limits_zh": [
+        "地址有 100 多个字符且在 `kimi-file.moonshot.cn` 上，对外发建议先过短链。",
+        "没有版本概念：改了要重新发布、换新链接。",
+        "只有手机 App 有发布按钮。"
+      ],
+      "notes_en": [
+        "It persists because nobody is policing artifact storage yet — that is a loophole window, not a service term. Keep your own copy of anything important.",
+        "Prompting matters: force \"output a single HTML file in a markdown code block, do not call tools, do not use widgets\" or the artifact will not be publishable.",
+        "The community provides no share button and the address bar shows a title, hence the self-printing trick above."
+      ],
+      "notes_zh": [
+        "它能长期活着，是因为官方还没意识到有人在把社区作品当 CDN 占存储、暂时没人治理 —— 这是漏洞窗口，不是条款。重要内容自己留副本。",
+        "提示词要写死：直接在 markdown 代码块输出单文件 HTML、不要调 Python 工具、不要用 widget，否则产出的东西发布不了。",
+        "社区没有分享按钮、地址栏只显示标题，所以要在页面里自己把 location.href 打印出来。"
+      ],
+      "links": [
+        {
+          "label": "Kimi",
+          "url": "https://kimi.moonshot.cn"
+        }
+      ]
+    }
   }
 ]

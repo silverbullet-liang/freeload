@@ -23,6 +23,7 @@ Three rules, applied to every row:
 - AI: free model APIs (text / image / video), 5 rows.
 - Cloud storage: mainstream free drives plus uncapped chat-based file pools, 5 rows.
 - Hosting: static hosts, PHP hosts, phone-publishable HTML, 10 rows.
+- Per-service docs (English default, README.zh.md alongside): docs/
 - APIs: weather, music, TTS, translation, video parsing, aggregators, 17 rows.
 - Prompts: 30 complete prompts, one file each.
 - Skills: pocket-explainer (document to narrated mp4), chrome-kernel-installer (CDP browser driver).

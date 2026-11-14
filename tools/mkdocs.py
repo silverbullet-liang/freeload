@@ -44,9 +44,14 @@ def load(key: str) -> list[dict]:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
 
 
+def tbl(value: str) -> str:
+    """表格单元格里的 | 会把列拆坏，转成实体。"""
+    return str(value).replace("|", "&#124;")
+
+
 def table_row(p: dict, lang: str) -> str:
     req = "yes" if p.get("req") else "no"
-    desc = p.get(lang) or p.get("en") or ""
+    desc = tbl(p.get(lang) or p.get("en") or "")
     return f"| `{p['name']}` | {req} | {desc} |"
 
 
@@ -79,11 +84,11 @@ def render(entry: dict, cat: str, lang: str) -> str:
     out.append("| :-- | :-- |")
     out.append(f"| {'站点' if zh else 'Site'} | [{entry['name']}]({entry['url']}) |")
     if d.get("endpoint"):
-        out.append(f"| {'端点' if zh else 'Endpoint'} | `{d['endpoint']}` |")
+        out.append(f"| {'端点' if zh else 'Endpoint'} | `{tbl(d['endpoint'])}` |")
     if d.get("auth_en") or d.get("auth_zh"):
-        out.append(f"| {'鉴权' if zh else 'Auth'} | {d.get('auth_zh' if zh else 'auth_en') or '—'} |")
+        out.append(f"| {'鉴权' if zh else 'Auth'} | {tbl(d.get('auth_zh' if zh else 'auth_en') or '—')} |")
     if d.get("free_en") or d.get("free_zh"):
-        out.append(f"| {'免费额度' if zh else 'Free tier'} | {d.get('free_zh' if zh else 'free_en') or '—'} |")
+        out.append(f"| {'免费额度' if zh else 'Free tier'} | {tbl(d.get('free_zh' if zh else 'free_en') or '—')} |")
     if entry.get("gate"):
         gate = entry.get("gate") or "—"
         rating = entry.get("rating") or "—"

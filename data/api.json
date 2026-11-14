@@ -7,7 +7,74 @@
     "group": "语音",
     "rating": "夯",
     "gotcha": "每次先 GET 首页取 csrf-token，请求必须带 Referer 或 Origin，否则报「不允许的请求来源」；假成功陷阱：非法 voice 或 volume=0 也返回 200 + URL，下载到的是 32315 字节 HTML（md5 048a2241792d9efbc94d44a256d40ca4），必须验 MP3 帧同步 0xFF Ex 或 ID3；产物公开可下载、无鉴权；字幕按句切不智能断句；第三方逆向封装，随时可能关",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "edge-tts",
+      "title_en": "edge.text-to-speech.cn",
+      "title_zh": "edge.text-to-speech.cn",
+      "summary_en": "A no-login Edge TTS proxy: 322 voices across 142 locales, one POST returns an MP3 plus a per-sentence SRT.",
+      "summary_zh": "免登录的 Edge TTS 代理：322 个音色、142 个 locale，一次 POST 出 MP3 与逐句 SRT。",
+      "endpoint": "POST https://edge.text-to-speech.cn/generate.php",
+      "auth_en": "None, but a `csrf-token` from the homepage plus a `Referer`/`Origin` header are required",
+      "auth_zh": "无鉴权，但必须先取首页的 `csrf-token`，并带 `Referer` 或 `Origin`",
+      "free_en": "Free, no documented quota",
+      "free_zh": "免费，未见公开配额",
+      "params": [
+        {
+          "name": "text",
+          "req": true,
+          "en": "Text to synthesize.",
+          "zh": "要合成的文本。"
+        },
+        {
+          "name": "voice",
+          "req": true,
+          "en": "Voice id, e.g. `zh-CN-XiaoxiaoNeural`. Invalid ids still return 200 — see gotchas.",
+          "zh": "音色 id，如 `zh-CN-XiaoxiaoNeural`。非法 id 也会返回 200，见坑。"
+        },
+        {
+          "name": "volume / rate / pitch",
+          "req": false,
+          "en": "SSML-ish adjustments; `volume=0` silently produces junk.",
+          "zh": "音量/语速/音调；`volume=0` 会静默产出垃圾文件。"
+        },
+        {
+          "name": "csrf-token",
+          "req": true,
+          "en": "Token scraped from the homepage.",
+          "zh": "从首页抓的 token。"
+        }
+      ],
+      "curl": "TOKEN=$(curl -s https://edge.text-to-speech.cn/ | grep -o 'csrf-token\" content=\"[^\"]*' | cut -d'\"' -f3)\ncurl -X POST https://edge.text-to-speech.cn/generate.php \\\n  -H \"X-CSRF-Token: $TOKEN\" -H 'Referer: https://edge.text-to-speech.cn/' \\\n  -F 'text=你好' -F 'voice=zh-CN-XiaoxiaoNeural'",
+      "limits_en": [
+        "No published rate limit — be polite with batch jobs.",
+        "Output is a single 24 kHz / 48 kbps mono MP3."
+      ],
+      "limits_zh": [
+        "没有公开频率限制，批量任务自己克制。",
+        "输出固定为 24kHz / 48kbps 单声道 MP3。"
+      ],
+      "notes_en": [
+        "False success is the trap: an invalid voice or `volume=0` still returns 200 with a URL, and what you download is a 32,315-byte HTML page (md5 `048a2241792d9efbc94d44a256d40ca4`).",
+        "Validate the download: check for an MP3 frame sync `0xFF Ex` or an ID3 header before trusting it.",
+        "Missing `Referer`/`Origin` returns \"不允许的请求来源\".",
+        "Generated files are publicly downloadable with no auth — do not send private text.",
+        "Third-party reverse proxy: it can disappear without notice."
+      ],
+      "notes_zh": [
+        "假成功是最大的坑：非法 voice 或 `volume=0` 也返回 200 带 URL，下到的是 32,315 字节的 HTML（md5 `048a2241792d9efbc94d44a256d40ca4`）。",
+        "下载后先验 MP3 帧同步 `0xFF Ex` 或 ID3 头，再当音频用。",
+        "缺 `Referer`/`Origin` 会报「不允许的请求来源」。",
+        "产物公开可下载、无鉴权，别拿它合成私密内容。",
+        "第三方逆向封装，随时可能关停。"
+      ],
+      "links": [
+        {
+          "label": "Site",
+          "url": "https://edge.text-to-speech.cn"
+        }
+      ]
+    }
   },
   {
     "name": "浏览器 TTS 三件套",
@@ -18,7 +85,63 @@
     "rating": "人上人",
     "gotcha": "Web Speech 各系统音色差异极大，Safari 长文本会截断；DECtalk 首次播放必须用户交互解锁 AudioContext；ResponsiveVoice 新版要 key 且仅限非商业；三者都不是「接口」，是前端方案，服务端批量合成用不上",
     "checked": "2026-10-25",
-    "skip_check": true
+    "skip_check": true,
+    "doc": {
+      "slug": "browser-tts",
+      "title_en": "Browser TTS trio",
+      "title_zh": "浏览器 TTS 三件套",
+      "summary_en": "Three client-side approaches: the Web Speech API (system voices), DECtalk WASM (a 1983 engine), and ResponsiveVoice's CDN. No server, no key, no quota.",
+      "summary_zh": "三套前端方案：Web Speech API（系统音色）、DECtalk WASM（1983 年的老引擎）、ResponsiveVoice CDN。不走服务端、不要 key、没有配额。",
+      "endpoint": "Client-side only: window.speechSynthesis / ResponsiveVoice CDN",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "Unlimited (runs on the user's machine)",
+      "free_zh": "不限（跑在用户机器上）",
+      "params": [
+        {
+          "name": "SpeechSynthesisUtterance",
+          "req": true,
+          "en": "Text, lang, rate, pitch, voice.",
+          "zh": "文本、lang、语速、音调、音色。"
+        },
+        {
+          "name": "voice",
+          "req": false,
+          "en": "From `speechSynthesis.getVoices()` — differs wildly per OS.",
+          "zh": "取自 `speechSynthesis.getVoices()`，各系统差异极大。"
+        }
+      ],
+      "js": "const u = new SpeechSynthesisUtterance('你好，世界');\nu.lang = 'zh-CN';\nu.rate = 1.05;\nspeechSynthesis.speak(u);\n// voices load asynchronously on some browsers\nspeechSynthesis.onvoiceschanged = () => console.log(speechSynthesis.getVoices().length);",
+      "response_lang": "text",
+      "limits_en": [
+        "Web Speech: no quota, but zero server-side use — it cannot batch-synthesize.",
+        "DECtalk WASM: English only, 11025 Hz PCM; requires a user gesture to unlock AudioContext.",
+        "ResponsiveVoice: newer versions require a key and are non-commercial only."
+      ],
+      "limits_zh": [
+        "Web Speech：没有配额，但只能前端用，服务端批量合成用不上。",
+        "DECtalk WASM：仅英文，11025Hz PCM；首次播放必须有用户交互解锁 AudioContext。",
+        "ResponsiveVoice：新版要 key，且仅限非商业。"
+      ],
+      "notes_en": [
+        "Safari truncates long utterances — split text into sentences.",
+        "Voice availability is a lottery: the same code sounds completely different on Windows, macOS and Android."
+      ],
+      "notes_zh": [
+        "Safari 长文本会截断，按句切分再送。",
+        "音色可用性靠运气：同一段代码在 Windows、macOS、Android 上听起来完全不同。"
+      ],
+      "links": [
+        {
+          "label": "MDN SpeechSynthesis",
+          "url": "https://developer.mozilla.org/docs/Web/API/SpeechSynthesis"
+        },
+        {
+          "label": "ResponsiveVoice",
+          "url": "https://responsivevoice.org"
+        }
+      ]
+    }
   },
   {
     "name": "米人 API（18 个免费接口）",
@@ -28,7 +151,58 @@
     "group": "多功能接口",
     "rating": "顶级",
     "gotcha": "全站免注册但有共享频次限制，高峰期会限流；B 站解析只支持普通视频，番剧/电影/电视剧不行；蓝奏云解析实测示例链接已失效（返回「所有链接变体均尝试失败」），成败取决于蓝奏当前域名与链接格式；返回结构不统一（有的 code:200，有的直接给 text 字段），调用前先看对应文档；个人站点运营，别把关键链路只挂它一个",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "mir6",
+      "title_en": "Mir6 API (18 endpoints)",
+      "title_zh": "米人 API（18 个免费接口）",
+      "summary_en": "A personal-run free API collection: IP geolocation, phone attribution, Bilibili parsing, DNS, QR codes, quotes and more. No signup, about 360k calls/day site-wide.",
+      "summary_zh": "个人运营的免费接口集：IP 归属地、手机号归属地、B 站解析、DNS、二维码、语录等。免注册，站方口径日均 36 万次调用。",
+      "endpoint": "https://api.mir6.com/api/<name>",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "Free, shared rate limits",
+      "free_zh": "免费，共享频次限制",
+      "params": [
+        {
+          "name": "ip",
+          "req": false,
+          "en": "For `/api/ip_json?ip=` — returns district-level geolocation.",
+          "zh": "用于 `/api/ip_json?ip=`，返回区县级归属地。"
+        },
+        {
+          "name": "url",
+          "req": false,
+          "en": "For `/api/bzjiexi` and `/api/lanzou` — the target share link.",
+          "zh": "用于 `/api/bzjiexi` 与 `/api/lanzou`，填目标分享链接。"
+        }
+      ],
+      "curl": "# 四类常见用法\ncurl 'https://api.mir6.com/api/ip_json?ip=8.8.8.8'\ncurl 'https://api.mir6.com/api/yulu'\ncurl 'https://api.mir6.com/api/bzjiexi?url=<bilibili-url>'\ncurl 'https://api.mir6.com/api/lanzou?url=<lanzou-url>&down=false'",
+      "limits_en": [
+        "Shared pool — expect throttling at peak hours.",
+        "Bilibili parsing covers ordinary videos only, not bangumi/movies/TV."
+      ],
+      "limits_zh": [
+        "共享池，高峰期限流。",
+        "B 站解析只吃普通视频，番剧/电影/电视剧不行。"
+      ],
+      "notes_en": [
+        "Response shapes are inconsistent: some return `{code, msg, data}`, others return a bare `text` field. Check each doc page.",
+        "The Lanzou parser returned `{\"code\":201,\"msg\":\"所有链接变体均尝试失败\"}` for the documented sample link — success depends on Lanzou's current domain.",
+        "Single-person operation: do not make it your only path."
+      ],
+      "notes_zh": [
+        "返回结构不统一：有的 `{code,msg,data}`，有的直接给 `text` 字段，逐个看文档页。",
+        "蓝奏解析对文档里的示例链接返回 `{\"code\":201,\"msg\":\"所有链接变体均尝试失败\"}`，成败取决于蓝奏当前域名。",
+        "单人运营，别把关键链路只挂它一个。"
+      ],
+      "links": [
+        {
+          "label": "Docs",
+          "url": "https://api.mir6.com/"
+        }
+      ]
+    }
   },
   {
     "name": "夏柔 API 聚合站",
@@ -38,7 +212,47 @@
     "group": "多功能接口",
     "rating": "人上人",
     "gotcha": "它是「目录 + 文档 + 监测」，绝大多数接口实际托管在第三方作者自己的域名上（如 api.yeyuannb.xyz、api.tinyaii.top），作者跑路或域名过期就直接死——实测首页推荐的免费 AI 模型中转指向 openai.1rmb.tk，域名已不存在；返回格式不统一，JSON / 纯文本 / HTML 表格混着来（状态监测接口直接吐 HTML）；同功能接口有多个作者版本，质量差别很大，挑之前先看文档页的调用量与监测状态；平台本身不稳时整站目录也打不开，别在生产链路里硬依赖",
-    "checked": "2026-11-04"
+    "checked": "2026-11-04",
+    "doc": {
+      "slug": "aa1",
+      "title_en": "Xiarou API hub",
+      "title_zh": "夏柔 API 聚合站",
+      "summary_en": "A directory of \"thousands\" of free endpoints with per-interface docs and uptime monitoring. Most endpoints are hosted by third-party authors, not by the platform.",
+      "summary_zh": "「上千款免费接口」的目录站，每个接口有独立文档页与在线监测。绝大多数接口托管在第三方作者自己的域名上，不是平台自营。",
+      "endpoint": "https://api.aa1.cn/ (directory) — each entry has its own host",
+      "auth_en": "Mostly none; some require the author's key",
+      "auth_zh": "多数免鉴权，部分要作者自己的 key",
+      "free_en": "Free; per-endpoint limits vary by author",
+      "free_zh": "免费；限额由各作者决定",
+      "params": [],
+      "curl": "# 三个可直接跑的自家接口\ncurl 'https://api.aa1.cn/api/status-api/index.php'        # {\"status\":0}\ncurl -I 'https://api.aa1.cn/api/avatar-emj/?aa1=302'      # 302 → png\ncurl 'https://api.aa1.cn/api/status-api/list/index.php'   # HTML table, not JSON",
+      "limits_en": [
+        "No platform-wide quota; each author sets their own.",
+        "Endpoint liveness varies — check the doc page's status widget before wiring it in."
+      ],
+      "limits_zh": [
+        "没有平台级配额，限额由各作者定。",
+        "接口存活度参差，接之前先看文档页的状态监测。"
+      ],
+      "notes_en": [
+        "It is a catalog + docs + monitoring, not a proxy: most calls go straight to third-party hosts such as `api.yeyuannb.xyz` or `api.tinyaii.top`.",
+        "Dead endpoints linger in the catalog. The featured \"free AI model\" relay pointed at `openai.1rmb.tk`, a domain that no longer resolves.",
+        "Response formats are mixed: JSON, plain text, and even HTML tables.",
+        "Several authors ship the same feature with very different quality — compare call counts before choosing."
+      ],
+      "notes_zh": [
+        "它是「目录 + 文档 + 监测」，不是代理：多数调用直接打到第三方作者域名，如 `api.yeyuannb.xyz`、`api.tinyaii.top`。",
+        "目录里留着已经死掉的接口：首页推荐的免费 AI 模型中转指向 `openai.1rmb.tk`，该域名已不存在。",
+        "返回格式混杂：JSON、纯文本，甚至 HTML 表格都有。",
+        "同一功能常有多个作者版本，质量差别很大，选之前先看调用量。"
+      ],
+      "links": [
+        {
+          "label": "Directory",
+          "url": "https://api.aa1.cn/"
+        }
+      ]
+    }
   },
   {
     "name": "zm.wwoyun.cn",
@@ -48,7 +262,58 @@
     "group": "音乐",
     "rating": "夯",
     "gotcha": "直链数小时后失效，别写死；公共实例无 SLA，随时可能关；部分歌曲只给试听片段，别把 br 当音质承诺",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "netease-music-api",
+      "title_en": "NeteaseCloudMusicApi public instance",
+      "title_zh": "zm.wwoyun.cn",
+      "summary_en": "A public NeteaseCloudMusicApi instance: search, direct links, song detail and lyrics, same routes as the well-known self-hostable project.",
+      "summary_zh": "公共的 NeteaseCloudMusicApi 实例：搜索、直链、详情、歌词全套，路由与知名自托管项目一致。",
+      "endpoint": "https://zm.wwoyun.cn/<route>",
+      "auth_en": "None (public instance, no login cookie)",
+      "auth_zh": "无（公共实例，无登录态）",
+      "free_en": "Free, no documented quota",
+      "free_zh": "免费，未见公开配额",
+      "params": [
+        {
+          "name": "keywords",
+          "req": true,
+          "en": "For `/search` — the song or artist.",
+          "zh": "`/search` 的搜索词，歌名或歌手。"
+        },
+        {
+          "name": "id",
+          "req": true,
+          "en": "For `/song/url` and `/lyric` — the track id from a search result.",
+          "zh": "`/song/url`、`/lyric` 用，取搜索结果里的歌曲 id。"
+        }
+      ],
+      "curl": "curl 'https://zm.wwoyun.cn/search?keywords=周杰伦'\ncurl 'https://zm.wwoyun.cn/song/url?id=186016'",
+      "limits_en": [
+        "No SLA — it is someone else's server.",
+        "Direct links expire within hours."
+      ],
+      "limits_zh": [
+        "没有 SLA，别人的服务器。",
+        "直链数小时后失效。"
+      ],
+      "notes_en": [
+        "Never hardcode a resolved URL; always resolve at play time.",
+        "Some tracks only return a 30-second preview — `br` is not a quality promise.",
+        "Self-host NeteaseCloudMusicApi if you need stability; this instance is for demos."
+      ],
+      "notes_zh": [
+        "别把解析出来的地址写死，播放前现取。",
+        "部分歌曲只给 30 秒试听，`br` 字段不代表音质承诺。",
+        "要稳定就自建 NeteaseCloudMusicApi，这个实例适合演示。"
+      ],
+      "links": [
+        {
+          "label": "Instance",
+          "url": "https://zm.wwoyun.cn"
+        }
+      ]
+    }
   },
   {
     "name": "Injahow Meting",
@@ -58,7 +323,63 @@
     "group": "音乐",
     "rating": "夯",
     "gotcha": "封面要传封面 ID（从 type=song 响应里取），不是歌曲 ID；直链有时效；单点第三方，挂了没有备用",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "meting",
+      "title_en": "Injahow Meting",
+      "title_zh": "Injahow Meting",
+      "summary_en": "A minimal Meting endpoint: `type=url` streams the MP3 itself, `type=song` returns metadata, `type=lrc` returns the lyric file.",
+      "summary_zh": "极简 Meting 接口：`type=url` 直接回 MP3 二进制流，`type=song` 出元数据，`type=lrc` 回歌词。",
+      "endpoint": "https://api.injahow.cn/meting/?type=<url|song|lrc>&id=<id>",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "Free, no documented quota",
+      "free_zh": "免费，未见公开配额",
+      "params": [
+        {
+          "name": "type",
+          "req": true,
+          "en": "`url` (audio stream), `song` (metadata), `lrc` (lyrics).",
+          "zh": "`url`（音频流）、`song`（元数据）、`lrc`（歌词）。"
+        },
+        {
+          "name": "id",
+          "req": true,
+          "en": "Track id.",
+          "zh": "歌曲 id。"
+        },
+        {
+          "name": "server",
+          "req": false,
+          "en": "Source platform, defaults to netease.",
+          "zh": "来源平台，默认 netease。"
+        }
+      ],
+      "curl": "curl -o song.mp3 'https://api.injahow.cn/meting/?type=url&id=186016'\ncurl 'https://api.injahow.cn/meting/?type=song&id=186016'",
+      "js": "// <audio> 直接吃 url 模式，不用自己解 JSON\nconst audio = new Audio('https://api.injahow.cn/meting/?type=url&id=186016');\naudio.play();",
+      "limits_en": [
+        "Direct links expire — resolve per play.",
+        "Single point of failure with no fallback host."
+      ],
+      "limits_zh": [
+        "直链有时效，播放前现取。",
+        "单点，没有备用实例。"
+      ],
+      "notes_en": [
+        "Cover art needs the cover id from the `type=song` response, not the track id.",
+        "Handy for `<audio src>` because the URL itself is the stream."
+      ],
+      "notes_zh": [
+        "封面要用 `type=song` 响应里的封面 id，不是歌曲 id。",
+        "因为 URL 本身就是音频流，`<audio src>` 直接能用。"
+      ],
+      "links": [
+        {
+          "label": "Endpoint",
+          "url": "https://api.injahow.cn/meting/"
+        }
+      ]
+    }
   },
   {
     "name": "Paugram NetEase",
@@ -68,7 +389,48 @@
     "group": "音乐",
     "rating": "人上人",
     "gotcha": "不返回音频直链，必须和别的接口搭配；封面只有 250px，做全屏背景会糊",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "paugram",
+      "title_en": "Paugram NetEase",
+      "title_zh": "Paugram NetEase",
+      "summary_en": "Song detail, full timestamped lyrics and a 250x250 cover as JSON. No audio URL — pair it with a player source.",
+      "summary_zh": "歌曲详情 + 带时间轴的完整歌词 + 250×250 封面，返回 JSON。不给音频地址，要搭配播放源。",
+      "endpoint": "https://api.paugram.com/netease/?id=<id>",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "Free, no documented quota",
+      "free_zh": "免费，未见公开配额",
+      "params": [
+        {
+          "name": "id",
+          "req": true,
+          "en": "Netease track id.",
+          "zh": "网易云歌曲 id。"
+        }
+      ],
+      "curl": "curl 'https://api.paugram.com/netease/?id=186016'",
+      "limits_en": [
+        "No published rate limit."
+      ],
+      "limits_zh": [
+        "没有公开频率限制。"
+      ],
+      "notes_en": [
+        "No audio stream: combine with Meting or the official outer URL if you need playback.",
+        "Cover is capped at 250x250 — do not stretch it to a full-screen background."
+      ],
+      "notes_zh": [
+        "不返回音频流：要播放得配 Meting 或官方外链。",
+        "封面只有 250×250，别拉去当全屏背景。"
+      ],
+      "links": [
+        {
+          "label": "Endpoint",
+          "url": "https://api.paugram.com/netease/"
+        }
+      ]
+    }
   },
   {
     "name": "网易云官方外链",
@@ -78,7 +440,51 @@
     "group": "音乐",
     "rating": "人上人",
     "gotcha": "时效只有数十分钟；只给试听/标准音质；版权受限曲目直接 404 或跳到空；实测 302 可用",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "netease-outer",
+      "title_en": "Netease official outer URL",
+      "title_zh": "网易云官方外链",
+      "summary_en": "A plain URL that 302s to a CDN stream with `Access-Control-Allow-Origin: *` — the shortest path from a song id to a playable `<audio>`.",
+      "summary_zh": "一个会 302 到 CDN 的地址，CORS 为 *，从歌曲 id 到可播放的 `<audio>` 最短路径。",
+      "endpoint": "GET https://music.163.com/song/media/outer/url?id=<id>.mp3",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "Free, no quota (standard/preview quality only)",
+      "free_zh": "免费无配额，但只有试听/标准音质",
+      "params": [
+        {
+          "name": "id",
+          "req": true,
+          "en": "Track id; the `.mp3` suffix is part of the path.",
+          "zh": "歌曲 id，`.mp3` 后缀是路径的一部分。"
+        }
+      ],
+      "curl": "curl -L -o song.mp3 'https://music.163.com/song/media/outer/url?id=186016.mp3'",
+      "js": "document.querySelector('audio').src =\n  'https://music.163.com/song/media/outer/url?id=186016.mp3';",
+      "limits_en": [
+        "Links expire in tens of minutes.",
+        "Standard/preview quality only."
+      ],
+      "limits_zh": [
+        "链接几十分钟就失效。",
+        "只有标准/试听音质。"
+      ],
+      "notes_en": [
+        "Copyright-restricted tracks return 404 or redirect to nothing — handle that case explicitly.",
+        "No key, no signup: this is the simplest of the music options, and the least capable."
+      ],
+      "notes_zh": [
+        "版权受限的曲子直接 404 或跳到空，要单独处理这种情况。",
+        "不要 key 不要注册，是音乐方案里最简单、也最弱的一个。"
+      ],
+      "links": [
+        {
+          "label": "Example",
+          "url": "https://music.163.com/song/media/outer/url?id=186016.mp3"
+        }
+      ]
+    }
   },
   {
     "name": "Open-Meteo",
@@ -89,7 +495,75 @@
     "rating": "夯",
     "gotcha": "免费档限非商业，商用要订阅；中国区降水与云量精度一般；geocoding 中文有时取到乡镇级，要自己按 population 排序；变量名拼错不会报错、只回空数组；2026-11-14 实测 api 子域解析到 OVH 的 51.81.167.44、直连超时（主站 200），大陆网络常连不上，按需自备网络或换镜像",
     "checked": "2026-10-25",
-    "skip_check": true
+    "skip_check": true,
+    "doc": {
+      "slug": "open-meteo",
+      "title_en": "Open-Meteo",
+      "title_zh": "Open-Meteo",
+      "summary_en": "Forecast, geocoding and air quality as three keyless APIs with open CORS. The cleanest free weather data around, when you can reach it.",
+      "summary_zh": "预报、地理编码、空气质量三套接口，全免 key、开放 CORS。免费天气里最干净的，前提是你能连上。",
+      "endpoint": "GET https://api.open-meteo.com/v1/forecast?latitude=&longitude=&current=temperature_2m",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "Free for non-commercial use, no key",
+      "free_zh": "非商业免费，无需 key",
+      "params": [
+        {
+          "name": "latitude / longitude",
+          "req": true,
+          "en": "WGS84 decimal degrees.",
+          "zh": "WGS84 十进制度。"
+        },
+        {
+          "name": "current",
+          "req": false,
+          "en": "Comma-separated current variables, e.g. `temperature_2m,wind_speed_10m`.",
+          "zh": "逗号分隔的实时变量，如 `temperature_2m,wind_speed_10m`。"
+        },
+        {
+          "name": "hourly / daily",
+          "req": false,
+          "en": "Time-series variables.",
+          "zh": "逐小时 / 逐日变量。"
+        },
+        {
+          "name": "timezone",
+          "req": false,
+          "en": "Use `auto` to get local times.",
+          "zh": "填 `auto` 拿本地时间。"
+        }
+      ],
+      "curl": "curl 'https://api.open-meteo.com/v1/forecast?latitude=39.9&longitude=116.4&current=temperature_2m&timezone=auto'",
+      "js": "const u = new URL('https://api.open-meteo.com/v1/forecast');\nu.search = new URLSearchParams({ latitude: 39.9, longitude: 116.4, current: 'temperature_2m', timezone: 'auto' });\nconsole.log(await (await fetch(u)).json());",
+      "limits_en": [
+        "Free tier is non-commercial; commercial use requires a subscription.",
+        "No hard request cap published, but be reasonable with polling."
+      ],
+      "limits_zh": [
+        "免费档限非商业，商用要订阅。",
+        "没有公开的硬性次数上限，但别高频轮询。"
+      ],
+      "notes_en": [
+        "Misspelled variable names do not raise an error — they silently return empty arrays.",
+        "Geocoding for Chinese names sometimes resolves to township level; sort by `population` yourself.",
+        "Measured 2026-11-14: `api.open-meteo.com` resolved to OVH 51.81.167.44 and timed out from mainland networks, while the marketing site returned 200. Use your own network or a mirror."
+      ],
+      "notes_zh": [
+        "变量名拼错不会报错，只会静默返回空数组。",
+        "中文地名做 geocoding 有时落到乡镇级，自己按 `population` 排序。",
+        "2026-11-14 实测：`api.open-meteo.com` 解析到 OVH 的 51.81.167.44、大陆直连超时（主站 200），自备网络或换镜像。"
+      ],
+      "links": [
+        {
+          "label": "Docs",
+          "url": "https://open-meteo.com/en/docs"
+        },
+        {
+          "label": "Geocoding",
+          "url": "https://geocoding-api.open-meteo.com/v1/search?name=Beijing"
+        }
+      ]
+    }
   },
   {
     "name": "wttr.in",
@@ -100,7 +574,58 @@
     "rating": "顶级",
     "gotcha": "中国大陆网络直连常连不上（实测 curl 返回 000），要自备代理或用镜像；无 SLA，高峰期明显变慢；中文城市名必须 URL 编码；j1 里数值全是字符串，运算前要转；返回体积大，前端别整包塞进状态",
     "checked": "2026-10-25",
-    "skip_check": true
+    "skip_check": true,
+    "doc": {
+      "slug": "wttr",
+      "title_en": "wttr.in",
+      "title_zh": "wttr.in",
+      "summary_en": "Weather for humans in the terminal: text, Markdown or JSON from one URL. `format=j1` gives current conditions plus three days of hourly data.",
+      "summary_zh": "给人在终端看的天气：一个 URL 出文本、Markdown 或 JSON。`format=j1` 给实况加三天逐时。",
+      "endpoint": "GET https://wttr.in/<city>?format=j1",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "Free, no documented quota",
+      "free_zh": "免费，未见公开配额",
+      "params": [
+        {
+          "name": "city",
+          "req": true,
+          "en": "City in the path; URL-encode Chinese names.",
+          "zh": "城市写在路径里，中文要 URL 编码。"
+        },
+        {
+          "name": "format",
+          "req": false,
+          "en": "`j1` = JSON, `3` = plain text, `%l:+%t` = one-liner.",
+          "zh": "`j1` = JSON、`3` = 纯文本、`%l:+%t` = 一行式。"
+        }
+      ],
+      "curl": "curl 'https://wttr.in/Beijing?format=j1'\ncurl 'https://wttr.in/?format=%l:+%t'",
+      "limits_en": [
+        "No SLA; noticeably slow at peak times.",
+        "Large JSON payloads — do not stuff the whole thing into client state."
+      ],
+      "limits_zh": [
+        "没有 SLA，高峰期明显变慢。",
+        "JSON 体积大，别整包塞进前端状态。"
+      ],
+      "notes_en": [
+        "All numeric fields in `j1` are strings — cast before arithmetic.",
+        "Mainland direct access frequently fails (measured curl exit 7 / code 000); use a proxy or mirror.",
+        "The one-liner format is the best part: `?format=%l:+%t` for scripts and status bars."
+      ],
+      "notes_zh": [
+        "`j1` 里所有数值都是字符串，运算前先转。",
+        "大陆直连经常失败（实测 curl 返回 000），要自备代理或镜像。",
+        "一行式格式最好用：`?format=%l:+%t`，塞脚本和状态栏都合适。"
+      ],
+      "links": [
+        {
+          "label": "Site",
+          "url": "https://wttr.in/"
+        }
+      ]
+    }
   },
   {
     "name": "MET Norway",
@@ -111,7 +636,58 @@
     "rating": "人上人",
     "gotcha": "强制要求带可识别的 User-Agent（含联系方式），UGC 抓取会被封；挪威境外精度一般；有小时级限流",
     "checked": "2026-10-25",
-    "probe": "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=59.91&lon=10.75"
+    "probe": "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=59.91&lon=10.75",
+    "doc": {
+      "slug": "met-norway",
+      "title_en": "MET Norway",
+      "title_zh": "MET Norway",
+      "summary_en": "The Norwegian Meteorological Institute's global forecast as GeoJSON time series. Free and keyless, but it insists on a real User-Agent.",
+      "summary_zh": "挪威气象局的全球预报，GeoJSON 时序。免费免 key，但强制要求真实 User-Agent。",
+      "endpoint": "GET https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=&lon=",
+      "auth_en": "None, but a descriptive `User-Agent` with contact info is mandatory",
+      "auth_zh": "无鉴权，但必须带可识别的 `User-Agent`（含联系方式）",
+      "free_en": "Free, hourly rate limit",
+      "free_zh": "免费，有小时级限流",
+      "params": [
+        {
+          "name": "lat / lon",
+          "req": true,
+          "en": "Decimal degrees; up to 4 decimals.",
+          "zh": "十进制度，最多 4 位小数。"
+        },
+        {
+          "name": "altitude",
+          "req": false,
+          "en": "Meters above sea level.",
+          "zh": "海拔米数。"
+        }
+      ],
+      "curl": "curl -H 'User-Agent: my-app/1.0 you@example.com' \\\n  'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=39.9&lon=116.4'",
+      "limits_en": [
+        "Hourly rate limit per client.",
+        "UGC-style scraping without a proper User-Agent gets blocked."
+      ],
+      "limits_zh": [
+        "按客户端做小时级限流。",
+        "不带合规 User-Agent 的抓取会被封。"
+      ],
+      "notes_en": [
+        "Returns GeoJSON: `properties.timeseries[]` with `data.instant.details`.",
+        "Accuracy outside Norway/Scandinavia is acceptable but not great.",
+        "Cache responses — the terms ask you not to re-request the same coordinates constantly."
+      ],
+      "notes_zh": [
+        "返回 GeoJSON：数据在 `properties.timeseries[].data.instant.details`。",
+        "挪威之外的精度一般，能用但别当权威。",
+        "要缓存，条款明确不希望反复拉同一坐标。"
+      ],
+      "links": [
+        {
+          "label": "Docs",
+          "url": "https://api.met.no/doc/locationforecast/HowTO"
+        }
+      ]
+    }
   },
   {
     "name": "7Timer",
@@ -121,7 +697,62 @@
     "group": "天气",
     "rating": "人上人",
     "gotcha": "6 小时一更新、网格分辨率粗；无中文；部分产品线已停更",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "7timer",
+      "title_en": "7Timer!",
+      "title_zh": "7Timer",
+      "summary_en": "Astronomy-oriented forecast: cloud cover, seeing and transparency. The one weather API built for stargazers and astrophotographers.",
+      "summary_zh": "面向天文观测的预报：云量、视宁度、透明度。为观星与天文摄影做的天气接口。",
+      "endpoint": "GET https://www.7timer.info/bin/astro.php?lon=&lat=&ac=0&unit=metric&output=json",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "Free, no key",
+      "free_zh": "免费，无 key",
+      "params": [
+        {
+          "name": "lon / lat",
+          "req": true,
+          "en": "Coordinates, 0-2 decimal places.",
+          "zh": "经纬度，0～2 位小数。"
+        },
+        {
+          "name": "product",
+          "req": false,
+          "en": "`astro` (default), `civil`, `two` for a combined view.",
+          "zh": "`astro`（默认）、`civil`、`two`（合并）。"
+        },
+        {
+          "name": "output",
+          "req": false,
+          "en": "`json` or `html`.",
+          "zh": "`json` 或 `html`。"
+        }
+      ],
+      "curl": "curl 'https://www.7timer.info/bin/astro.php?lon=116.4&lat=39.9&ac=0&unit=metric&output=json'",
+      "limits_en": [
+        "Updates every 6 hours; coarse grid resolution.",
+        "No Chinese localization."
+      ],
+      "limits_zh": [
+        "6 小时更新一次，网格分辨率粗。",
+        "没有中文。"
+      ],
+      "notes_en": [
+        "`seeing` and `transparency` are 1-8 scales, not percentages.",
+        "Some product lines have been abandoned — stick to `astro` and `civil`."
+      ],
+      "notes_zh": [
+        "`seeing` 与 `transparency` 是 1–8 的档位，不是百分比。",
+        "部分产品线已停更，只用 `astro` 与 `civil`。"
+      ],
+      "links": [
+        {
+          "label": "Site",
+          "url": "https://www.7timer.info/"
+        }
+      ]
+    }
   },
   {
     "name": "中央气象台 nmc.cn",
@@ -131,7 +762,56 @@
     "group": "天气",
     "rating": "人上人",
     "gotcha": "非官方 API，随时改；实测 /rest/province 正常，/f/rest/real/54511 返回结构在但字段全空；只适合当兜底，别当主数据源",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "nmc",
+      "title_en": "NMC (中央气象台)",
+      "title_zh": "中央气象台 nmc.cn",
+      "summary_en": "Undocumented endpoints behind the official China Meteorological Administration site: province/city lists, temperature curves, AQI and live observations.",
+      "summary_zh": "中国气象局官网背后的非公开接口：省市列表、温度曲线、空气质量、实况。",
+      "endpoint": "http://www.nmc.cn/rest/province  ·  /f/rest/real/{station}  ·  /f/rest/aqi/{station}",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "Free, unofficial",
+      "free_zh": "免费，非官方",
+      "params": [
+        {
+          "name": "province",
+          "req": false,
+          "en": "Province code for `/rest/province/{code}`.",
+          "zh": "`/rest/province/{code}` 的省份编码。"
+        },
+        {
+          "name": "station",
+          "req": true,
+          "en": "Station id, e.g. `54511` for Beijing.",
+          "zh": "站点 id，如北京 `54511`。"
+        }
+      ],
+      "curl": "curl 'http://www.nmc.cn/rest/province'\ncurl 'http://www.nmc.cn/f/rest/real/54511'\ncurl 'http://www.nmc.cn/f/rest/aqi/54511'",
+      "limits_en": [
+        "Unofficial: routes can change or disappear without notice.",
+        "No published quota; behave like a browser."
+      ],
+      "limits_zh": [
+        "非官方接口，随时可能改或消失。",
+        "没有公开配额，行为上要像浏览器。"
+      ],
+      "notes_en": [
+        "Measured: `/rest/province` works, but `/f/rest/real/54511` returns the expected shape with all fields empty — treat it as a fallback, never a primary source.",
+        "Send a browser-like User-Agent and Referer."
+      ],
+      "notes_zh": [
+        "实测：`/rest/province` 正常，`/f/rest/real/54511` 结构在但字段全空 —— 只能当兜底，不能当主数据源。",
+        "要带浏览器 UA 与 Referer。"
+      ],
+      "links": [
+        {
+          "label": "Site",
+          "url": "http://www.nmc.cn/"
+        }
+      ]
+    }
   },
   {
     "name": "小象人机认证",
@@ -141,7 +821,52 @@
     "group": "人机验证",
     "rating": "人上人",
     "gotcha": "sitekey 是共享的，别人拿它刷量会连累你一起被 CF 限流；校验只回 HTML，没有 JSON API，要自己用表单或 iframe 接；站点跑在 InfinityFree 上，本身带 /aes.js 反爬挑战，服务端直连拿不到真页面（要先用它给的 AES cookie 过挑战），所以只能浏览器端用；第三方随时关停；认真做站还是自己注册 Turnstile——免费额度 100 万次/月，注册成本只有几分钟",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "xiaoxiang-turnstile",
+      "title_en": "Xiaoxiang shared Turnstile",
+      "title_zh": "小象人机认证",
+      "summary_en": "A shared Cloudflare Turnstile instance: embed the widget with someone else's sitekey, submit the token, get a verdict. No Cloudflare account needed.",
+      "summary_zh": "共享的 Cloudflare Turnstile 实例：用别人的 sitekey 嵌组件、提交 token 校验。不用注册 Cloudflare。",
+      "endpoint": "https://xiaoxianghost.42web.io/renji/ (form POST → HTML response)",
+      "auth_en": "None — sitekey `0x4AAAAAADfVUwxVYi1RFGI0` is public and shared",
+      "auth_zh": "无 —— sitekey `0x4AAAAAADfVUwxVYi1RFGI0` 是公开共享的",
+      "free_en": "Free, no signup",
+      "free_zh": "免费，免注册",
+      "params": [
+        {
+          "name": "cf-turnstile-response",
+          "req": true,
+          "en": "Token produced by the widget.",
+          "zh": "组件产出的 token。"
+        }
+      ],
+      "curl": "# 校验只回 HTML，没有 JSON API；服务端直连还会被 InfinityFree 的 /aes.js 挑战挡住\n# 只能在浏览器里用：页面嵌 data-sitekey，提交表单到它那里",
+      "limits_en": [
+        "Shared sitekey: if others abuse it, everyone gets rate-limited together.",
+        "HTML-only response, no JSON."
+      ],
+      "limits_zh": [
+        "sitekey 是共享的，别人刷量会连累你一起被限流。",
+        "只回 HTML，没有 JSON 接口。"
+      ],
+      "notes_en": [
+        "The host runs on InfinityFree, so it carries the `/aes.js` challenge — server-side calls cannot fetch the real page. Browser-side only.",
+        "Registered Turnstile is free up to 1M verifications/month and takes minutes to set up; do that for anything real.",
+        "Third-party maintained: it can be shut down at any time."
+      ],
+      "notes_zh": [
+        "站点跑在 InfinityFree 上，自带 `/aes.js` 反爬挑战，服务端直连拿不到真页面 —— 只能浏览器端用。",
+        "自己注册 Turnstile 免费额度 100 万次/月，几分钟就能开；认真做站别用共享的。",
+        "第三方维护，随时可能关停。"
+      ],
+      "links": [
+        {
+          "label": "Instance",
+          "url": "https://xiaoxianghost.42web.io/renji/"
+        }
+      ]
+    }
   },
   {
     "name": "Cap PoW 人机验证",
@@ -151,7 +876,64 @@
     "group": "人机验证",
     "rating": "顶级",
     "gotcha": "token 一次性且绑定实例，换实例必须重新解；CF Workers 实例在部分网络会被 403（用 curl 直连就吃过），线上要备一个备用实例；自部署要自己发 challenge 并校验，不是引个 JS 就完事；PoW 证明的是「算力活」，脚本照样能过，挡的是低成本刷量而不是真机器人",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "cap-pow",
+      "title_en": "Cap PoW (main instance)",
+      "title_zh": "Cap PoW 人机验证",
+      "summary_en": "Open-source proof-of-work CAPTCHA. The official widget runs on Cloudflare Workers: embed it, solve a PoW, verify the token server-side. No key, no account.",
+      "summary_zh": "开源 PoW 人机验证。官方组件跑在 Cloudflare Workers 上：前端嵌组件算完 PoW 拿 token，服务端校验。不要 key、不要账号。",
+      "endpoint": "Widget: https://captcha.gurl.eu.org  ·  Verify: POST /siteverify",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "Free and self-hostable",
+      "free_zh": "免费，也可自部署",
+      "params": [
+        {
+          "name": "token",
+          "req": true,
+          "en": "PoW solution returned by the widget.",
+          "zh": "组件算出的 PoW 凭证。"
+        },
+        {
+          "name": "channel",
+          "req": true,
+          "en": "Which instance issued it — tokens are per-instance.",
+          "zh": "签发实例标识 —— token 不跨实例通用。"
+        }
+      ],
+      "js": "// 前端：引入官方 cap-widget，算完拿 token 交给你的后端\n// 后端：POST /siteverify { token, channel } 校验，失败一律拒绝\nconst r = await fetch('/siteverify', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ token, channel }),\n});\nif (!(await r.json()).success) throw new Error('captcha failed');",
+      "limits_en": [
+        "Tokens are single-use and bound to the issuing instance.",
+        "Cloudflare Workers instance returns 403 on some networks — keep a fallback."
+      ],
+      "limits_zh": [
+        "token 一次性且绑定签发实例。",
+        "CF Workers 实例在部分网络返回 403 —— 必须准备备用实例。"
+      ],
+      "notes_en": [
+        "PoW proves work, not humanity: scripts can still solve it. It stops cheap spam, not determined bots.",
+        "Fail-closed: if verification errors, reject the request rather than letting it through.",
+        "Self-hosting means issuing challenges yourself — it is not just dropping in a script tag.",
+        "Widget docs live at trycap.dev (the old capjs.js.org now redirects)."
+      ],
+      "notes_zh": [
+        "PoW 证明的是「花了算力」，脚本照样能过；它挡低成本刷量，不挡有心人。",
+        "必须 fail-closed：校验出错就拒，别默认放行。",
+        "自部署要自己发 challenge 并校验，不是引个 JS 就完事。",
+        "组件文档在 trycap.dev（旧的 capjs.js.org 已 301 过去）。"
+      ],
+      "links": [
+        {
+          "label": "Docs",
+          "url": "https://trycap.dev"
+        },
+        {
+          "label": "Instance",
+          "url": "https://captcha.gurl.eu.org"
+        }
+      ]
+    }
   },
   {
     "name": "Cap 备用实例（cap-pow.wuw.li）",
@@ -161,7 +943,50 @@
     "group": "人机验证",
     "rating": "人上人",
     "gotcha": "与 captcha.gurl.eu.org 的 token 不通用，服务端要按 channel 分开校验；只引 JS 不引 CSS 会变成一坨没有样式的按钮；个人维护的公共实例随时可能关；两套实例并用时校验失败必须 fail-closed，别默认放行",
-    "checked": "2026-10-25"
+    "checked": "2026-10-25",
+    "doc": {
+      "slug": "cap-pow-alt",
+      "title_en": "Cap PoW (backup instance)",
+      "title_zh": "Cap 备用实例（cap-pow.wuw.li）",
+      "summary_en": "A PHP-hosted Cap instance used as a fallback: 5 KB of JS plus 2.7 KB of CSS, fixed component class names, separate token namespace.",
+      "summary_zh": "PHP 自建的 Cap 实例，用作兜底：5KB JS + 2.7KB CSS，组件 class 固定，token 与主实例不通用。",
+      "endpoint": "https://cap-pow.wuw.li (cap-pow.js + cap-pow.css + /siteverify)",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "Free, no signup",
+      "free_zh": "免费，免注册",
+      "params": [
+        {
+          "name": "token",
+          "req": true,
+          "en": "Token from this instance only.",
+          "zh": "只属于本实例的 token。"
+        }
+      ],
+      "js": "// 主实例 3 秒没渲染出验证框，就切这个\n// 注意：JS 与 CSS 必须一起引，只引 JS 会得到一个没有样式的按钮\nimport('/path/to/cap-pow.js');\n// <link rel=\"stylesheet\" href=\"/path/to/cap-pow.css\">",
+      "limits_en": [
+        "Tokens are not interchangeable with captcha.gurl.eu.org.",
+        "Personally maintained public instance — can be shut down."
+      ],
+      "limits_zh": [
+        "token 与 captcha.gurl.eu.org 不通用。",
+        "个人维护的公共实例，随时可能关。"
+      ],
+      "notes_en": [
+        "Always send a `channel` field so the backend verifies against the right instance.",
+        "When running both instances, verification failure must reject — never fall through to allow."
+      ],
+      "notes_zh": [
+        "请求里一定带 `channel`，服务端才知道该找哪个实例校验。",
+        "两套实例并用时，校验失败必须拒绝，不能穿透成放行。"
+      ],
+      "links": [
+        {
+          "label": "Instance",
+          "url": "https://cap-pow.wuw.li"
+        }
+      ]
+    }
   },
   {
     "name": "MyMemory Translation API",
@@ -171,7 +996,78 @@
     "group": "翻译",
     "rating": "顶级",
     "gotcha": "q 单次上限 500 字节（UTF-8，中文约 160 字），长文必须自己切句；限额按「字符数」算不按请求数算，超了返回 responseStatus 403 并带 quotaFinished；语言码要用 zh-CN / zh-TW 而不是 zh；翻译质量是记忆库水平，专有名词与长句不稳，正式文案别直接用；带上 de=邮箱 就能把额度翻十倍，别忘了填",
-    "checked": "2026-11-04"
+    "checked": "2026-11-04",
+    "doc": {
+      "slug": "mymemory",
+      "title_en": "MyMemory Translation API",
+      "title_zh": "MyMemory Translation API",
+      "summary_en": "Keyless translation backed by a translation memory plus MT. 5000 characters/day anonymously, 50000 with an email, 150000 for whitelisted CAT tools.",
+      "summary_zh": "免 key 翻译，基于翻译记忆库加机器翻译。匿名 5000 字符/天，带邮箱 50000，CAT 工具白名单 150000。",
+      "endpoint": "GET https://api.mymemory.translated.net/get?q=<text>&langpair=en|zh-CN",
+      "auth_en": "None; an optional `de=<email>` raises the quota",
+      "auth_zh": "无；可选 `de=<邮箱>` 提升额度",
+      "free_en": "5000 chars/day anonymous, 50000 chars/day with email",
+      "free_zh": "匿名 5000 字符/天，带邮箱 50000 字符/天",
+      "params": [
+        {
+          "name": "q",
+          "req": true,
+          "en": "Text to translate, UTF-8, max 500 bytes.",
+          "zh": "待译文本，UTF-8，单次上限 500 字节。"
+        },
+        {
+          "name": "langpair",
+          "req": true,
+          "en": "`source|target`, e.g. `en|zh-CN`. Must be URL-encoded as `%7C` in HTML contexts.",
+          "zh": "`源|目标`，如 `en|zh-CN`；在 HTML 里要编码成 `%7C`。"
+        },
+        {
+          "name": "de",
+          "req": false,
+          "en": "Your email — raises the quota tenfold.",
+          "zh": "你的邮箱 —— 额度翻十倍。"
+        },
+        {
+          "name": "mt",
+          "req": false,
+          "en": "`1` (default) to include machine translation, `0` for memory only.",
+          "zh": "`1`（默认）含机器翻译，`0` 只用记忆库。"
+        }
+      ],
+      "curl": "curl 'https://api.mymemory.translated.net/get?q=hello%20world&langpair=en%7Czh-CN&de=you@example.com'",
+      "js": "const u = new URL('https://api.mymemory.translated.net/get');\nu.search = new URLSearchParams({ q: 'hello world', langpair: 'en|zh-CN', de: 'you@example.com' });\nconst j = await (await fetch(u)).json();\nconsole.log(j.responseData.translatedText); // 你好 世界",
+      "response": "{\n  \"responseData\": { \"translatedText\": \"你好 世界\", \"match\": 1 },\n  \"quotaFinished\": false,\n  \"responseStatus\": 200,\n  \"matches\": [ { \"quality\": 74, \"segment\": \"hello world\", \"translation\": \"你好 世界\" } ]\n}",
+      "limits_en": [
+        "Quota counts characters, not requests: 5000/day anonymous, 50000/day with `de`, 150000/day for whitelisted CAT tools.",
+        "`q` is capped at 500 bytes per call (about 160 Chinese characters).",
+        "Over quota returns `responseStatus: 403` with `quotaFinished`."
+      ],
+      "limits_zh": [
+        "按字符数算不按请求数：匿名 5000/天，带 `de` 50000/天，CAT 工具白名单 150000/天。",
+        "`q` 单次上限 500 字节（中文约 160 字）。",
+        "超额返回 `responseStatus: 403` 并带 `quotaFinished`。"
+      ],
+      "notes_en": [
+        "Use `zh-CN` / `zh-TW`, not `zh`.",
+        "Quality is translation-memory grade: proper nouns and long sentences drift; do not ship it as final copy.",
+        "The `matches` array lets you pick a human segment instead of the MT output when quality is higher."
+      ],
+      "notes_zh": [
+        "语言码用 `zh-CN` / `zh-TW`，别写 `zh`。",
+        "质量是记忆库水平，专有名词与长句会飘，正式文案别直接用。",
+        "`matches` 数组里能挑质量更高的人工译文，替代机器译文。"
+      ],
+      "links": [
+        {
+          "label": "Spec",
+          "url": "https://mymemory.translated.net/doc/spec.php"
+        },
+        {
+          "label": "Usage limits",
+          "url": "https://mymemory.translated.net/doc/usagelimits.php"
+        }
+      ]
+    }
   },
   {
     "name": "豆包跨域代理（自建）",
