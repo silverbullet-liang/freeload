@@ -91,7 +91,30 @@ def validate(key: str, rows: list[dict], today: str) -> tuple[list[str], list[st
                 warns.append(f"{tag}: {checked} 距今 {days} 天，该复核了")
             if days < 0:
                 errors.append(f"{tag}: checked 在未来")
+    slugs: dict[str, str] = {}
+    for i, row in enumerate(rows):
+        tag = f"{key}.json[{i}]"
+        d = row.get("doc") or {}
+        slug = d.get("slug")
+        if not slug:
+            warns.append(f"{tag}: 没有 doc 字段，README 不会挂文档链接")
+            continue
+        if slug in slugs:
+            errors.append(f"{tag}: doc.slug 重复 {slug!r}（与 {slugs[slug]} 冲突）")
+        slugs[slug] = row.get("name", "")
+        path = ROOT / "docs" / str(slug) / "README.md"
+        if not path.exists():
+            errors.append(f"{tag}: 文档缺失 docs/{slug}/README.md，先跑 tools/mkdocs.py")
     return errors, warns
+
+
+def _doc_link(row: dict) -> str:
+    """有 doc.slug 就在名称后挂文档链接；中文 README 直接进中文版。"""
+    d = row.get("doc") or {}
+    slug = d.get("slug")
+    if not slug:
+        return ""
+    return f" · [文档](docs/{slug}/README.zh.md)"
 
 
 def _table(rows: list[dict], today: str) -> str:
@@ -102,16 +125,18 @@ def _table(rows: list[dict], today: str) -> str:
         "| :--: | :-- | :-- | :-- | :-- | :-- |",
     ]
     for row in alive + dead:
-        name = str(row["name"]).strip()
+        raw = str(row["name"]).strip()
         if row.get("status") == "dead":
-            name = f"~~{name}~~"
+            name = f"~~{raw}~~"
         elif row.get("status") == "limited":
-            name = f"{name}（缩水中）"
+            name = f"[{raw}]({row['url'].strip()})（缩水中）"
+        else:
+            name = f"[{raw}]({row['url'].strip()})"
+        name += _doc_link(row)
         lines.append(
-            "| **{rating}** | [{name}]({url}) | {what} | {gate} | {gotcha} | {checked} |".format(
+            "| **{rating}** | {name} | {what} | {gate} | {gotcha} | {checked} |".format(
                 rating=cell(row.get("rating")),
-                name=cell(name),
-                url=row["url"].strip(),
+                name=name,
                 what=cell(row.get("what")),
                 gate=cell(row.get("gate")),
                 gotcha=cell(row.get("gotcha")) or "—",

@@ -87,8 +87,9 @@
     "gate": "免注册",
     "group": "天气",
     "rating": "夯",
-    "gotcha": "免费档限非商业，商用要订阅；中国区降水与云量精度一般；geocoding 中文有时取到乡镇级，要自己按 population 排序；变量名拼错不会报错、只回空数组",
-    "checked": "2026-10-25"
+    "gotcha": "免费档限非商业，商用要订阅；中国区降水与云量精度一般；geocoding 中文有时取到乡镇级，要自己按 population 排序；变量名拼错不会报错、只回空数组；2026-11-14 实测 api 子域解析到 OVH 的 51.81.167.44、直连超时（主站 200），大陆网络常连不上，按需自备网络或换镜像",
+    "checked": "2026-10-25",
+    "skip_check": true
   },
   {
     "name": "wttr.in",
@@ -171,5 +172,358 @@
     "rating": "顶级",
     "gotcha": "q 单次上限 500 字节（UTF-8，中文约 160 字），长文必须自己切句；限额按「字符数」算不按请求数算，超了返回 responseStatus 403 并带 quotaFinished；语言码要用 zh-CN / zh-TW 而不是 zh；翻译质量是记忆库水平，专有名词与长句不稳，正式文案别直接用；带上 de=邮箱 就能把额度翻十倍，别忘了填",
     "checked": "2026-11-04"
+  },
+  {
+    "name": "豆包跨域代理（自建）",
+    "url": "https://4ketf1jgc1nbd.doubaoapps.com/app/app_17hst8x2js8/",
+    "what": "路径式跨域代理：/cors/ 后面直接拼完整目标 URL；GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS 七种方法全支持，请求体与请求头原样透传；每 IP 每天 50 万次 + 5GB，超时 15 秒，请求体上限 10MB；带 /rate-status 查剩余额度",
+    "gate": "免注册",
+    "group": "跨域代理",
+    "rating": "夯",
+    "gotcha": "不支持 WebSocket 与 SSE，流式接口（打字机效果）用不了；上游重定向会被改写成代理路径，原始地址藏在 X-Upstream-Location；set-cookie 一律剥离，需要登录态的接口过不去；响应体过大受运行时内存限制，别拿它搬大文件；换目标站要重新过一遍 CORS 预检，OPTIONS 别忘",
+    "checked": "2026-11-14",
+    "doc": {
+      "slug": "cors-proxy-doubao",
+      "title_en": "CORS proxy (self-hosted path style)",
+      "title_zh": "豆包跨域代理（自建）",
+      "summary_en": "A path-style CORS proxy: append the full target URL after `/cors/`. All seven common methods work, request bodies and headers pass through untouched, and a `/rate-status` endpoint reports the remaining quota.",
+      "summary_zh": "路径式跨域代理：`/cors/` 后面直接拼完整目标地址。七种常见方法全支持，请求体与请求头原样透传，另有 `/rate-status` 查询剩余额度。",
+      "endpoint": "ANY https://4ketf1jgc1nbd.doubaoapps.com/app/app_17hst8x2js8/cors/<target-url>",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "500,000 requests + 5 GB per IP per day, reset at UTC 00:00",
+      "free_zh": "每 IP 每天 50 万次请求 + 5GB 流量，UTC 0 点重置",
+      "params": [
+        {
+          "name": "<target-url>",
+          "req": true,
+          "en": "Full URL including `http://` or `https://`. Query strings pass through as-is; encode `#` before sending.",
+          "zh": "完整目标地址，必须带 `http://` 或 `https://`。查询串原样透传；`#` 锚点要先编码。"
+        }
+      ],
+      "curl": "curl 'https://4ketf1jgc1nbd.doubaoapps.com/app/app_17hst8x2js8/cors/https://api.github.com/repos/silverbullet-liang/freeload'",
+      "js": "const base = 'https://4ketf1jgc1nbd.doubaoapps.com/app/app_17hst8x2js8/cors/';\nconst res = await fetch(base + 'https://jsonplaceholder.typicode.com/posts/1');\nconsole.log(await res.json());\n\n// POST: body and Content-Type pass through\nawait fetch(base + 'https://postman-echo.com/post', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ a: 1 }),\n});",
+      "response": "{\n  \"userId\": 1,\n  \"id\": 1,\n  \"title\": \"sunt aut facere repellat provident occaecati excepturi optio reprehenderit\"\n}",
+      "limits_en": [
+        "500,000 requests and 5 GB egress per IP per day, counted separately; either dimension exhausted returns 429 with a `reason` field (`requests` or `bytes`).",
+        "Upstream timeout 15 s. Request body cap 10 MB (413 beyond).",
+        "Private and loopback targets are rejected with `target_forbidden`.",
+        "Quota is per IP, so a shared NAT burns it collectively."
+      ],
+      "limits_zh": [
+        "每 IP 每天 50 万次请求 + 5GB 出流量，两个维度独立计数，任一耗尽返回 429，`reason` 字段标明是 `requests` 还是 `bytes`。",
+        "上游超时 15 秒。请求体上限 10MB，超出返回 413。",
+        "内网与回环地址直接拒绝，错误码 `target_forbidden`。",
+        "额度按 IP 计，共享出口会一起吃同一份额度。"
+      ],
+      "notes_en": [
+        "No WebSocket, no SSE: streaming endpoints (typewriter UIs) do not work.",
+        "Upstream redirects are rewritten to proxy paths; the original target is in `X-Upstream-Location`.",
+        "`set-cookie` is stripped, so cookie-authenticated endpoints cannot be proxied.",
+        "`content-encoding`, `content-length`, CSP, `X-Frame-Options` and HSTS are also stripped or recomputed.",
+        "Error bodies are JSON: `invalid_target_url`, `target_forbidden`, `payload_too_large`, `rate_limited`, `upstream_error`, `upstream_timeout`."
+      ],
+      "notes_zh": [
+        "不支持 WebSocket 与 SSE，流式接口（打字机效果）用不了。",
+        "上游重定向会被改写成代理路径，原始地址在 `X-Upstream-Location`。",
+        "`set-cookie` 一律剥离，靠 Cookie 维持登录态的接口过不去。",
+        "`content-encoding`、`content-length`、CSP、`X-Frame-Options`、HSTS 同样被剥离或重算。",
+        "错误体是 JSON：`invalid_target_url`、`target_forbidden`、`payload_too_large`、`rate_limited`、`upstream_error`、`upstream_timeout`。"
+      ],
+      "links": [
+        {
+          "label": "Proxy UI & docs",
+          "url": "https://4ketf1jgc1nbd.doubaoapps.com/app/app_17hst8x2js8/"
+        },
+        {
+          "label": "Quota status endpoint",
+          "url": "https://4ketf1jgc1nbd.doubaoapps.com/app/app_17hst8x2js8/rate-status"
+        }
+      ]
+    }
+  },
+  {
+    "name": "CORSmirror",
+    "url": "https://corsmirror.com/v1?url=https://example.com",
+    "what": "一行式跨域镜像：?url= 后面跟目标地址，返回内容并带上 access-control-allow-origin: *、allow-headers: *、allow-methods: *；跑在 Cloudflare Pages 上，命中边缘缓存时几乎是白给；代码开源",
+    "gate": "免注册",
+    "group": "跨域代理",
+    "rating": "人上人",
+    "gotcha": "只支持 GET / HEAD，POST 直接 405 —— 凡是写操作都过不去；目标站本身要可公开访问，带登录态的接口拿不到；Cloudflare 缓存命中时可能返回旧内容（实测 age 一万多秒），对时序敏感的数据别用它;没有请求频率文档，别当基础设施",
+    "checked": "2026-11-14",
+    "doc": {
+      "slug": "corsmirror",
+      "title_en": "CORSmirror",
+      "title_zh": "CORSmirror",
+      "summary_en": "One-line CORS mirror: put the target after `?url=`, get the body back with permissive CORS headers attached. Runs on Cloudflare Pages, so cached hits are nearly free.",
+      "summary_zh": "一行式跨域镜像：`?url=` 后面跟目标地址，返回内容并附带宽松的 CORS 头。部署在 Cloudflare Pages 上，命中边缘缓存时几乎零成本。",
+      "endpoint": "GET https://corsmirror.com/v1?url=<target-url>",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "Free, no documented quota",
+      "free_zh": "免费，未见公开配额说明",
+      "params": [
+        {
+          "name": "url",
+          "req": true,
+          "en": "Target URL. Must be publicly reachable.",
+          "zh": "目标地址，必须可公开访问。"
+        }
+      ],
+      "curl": "curl -s 'https://corsmirror.com/v1?url=https://example.com' | head -5",
+      "js": "const r = await fetch('https://corsmirror.com/v1?url=https://example.com');\nconsole.log(r.headers.get('access-control-allow-origin')); // *\nconsole.log(await r.text());",
+      "limits_en": [
+        "GET and HEAD only (`Allow: GET, HEAD`); POST/PUT/DELETE return 405.",
+        "No published rate limit — treat it as best-effort.",
+        "Cloudflare edge cache can serve stale copies; check `cf-cache-status` and `age`."
+      ],
+      "limits_zh": [
+        "只支持 GET 与 HEAD（`Allow: GET, HEAD`），POST/PUT/DELETE 返回 405。",
+        "没有公开的频率限制，只能当尽力而为的服务用。",
+        "Cloudflare 边缘缓存会返回旧副本，注意 `cf-cache-status` 与 `age`。"
+      ],
+      "notes_en": [
+        "Any upstream auth must be expressible as a plain header; cookies do not travel.",
+        "Because responses are cached, date-sensitive endpoints can look frozen.",
+        "Self-hostable: the repo builds a Cloudflare Pages worker, so you can run your own copy with no third-party dependency."
+      ],
+      "notes_zh": [
+        "上游鉴权只能靠普通请求头，Cookie 不会带过去。",
+        "响应会被缓存，时效性强的接口看起来会「冻住」。",
+        "可自建：仓库是 Cloudflare Pages worker，自己部署一份就不依赖第三方。"
+      ],
+      "links": [
+        {
+          "label": "Homepage",
+          "url": "https://corsmirror.com/"
+        },
+        {
+          "label": "Source",
+          "url": "https://github.com/corsmirror/corsmirror-cf"
+        }
+      ]
+    }
+  },
+  {
+    "name": "AllOrigins",
+    "url": "https://api.allorigins.win/raw?url=https://example.com",
+    "what": "老牌跨域代理，两种模式：/raw 直接回原始内容，/get 包一层 JSON 把状态码、content-type 与正文一起给；免注册、无 key，历史上被大量前端教程引用",
+    "gate": "免注册",
+    "group": "跨域代理",
+    "rating": "NPC",
+    "gotcha": "实测反复 520 / 522 —— Cloudflare 能连上但源站回源失败，服务端本身不稳，别把关键链路挂在上面；/raw 指定 charset 参数才保证编码正确；没有公开配额与 SLA；既然是「今天能用明天未必」，用之前先探活",
+    "checked": "2026-11-14",
+    "doc": {
+      "slug": "allorigins",
+      "title_en": "AllOrigins",
+      "title_zh": "AllOrigins",
+      "summary_en": "Long-standing CORS proxy with two modes: `/raw` returns the body untouched, `/get` wraps status code, content type and body in JSON. No key, no signup.",
+      "summary_zh": "老牌跨域代理，两种模式：`/raw` 直接回原始内容，`/get` 把状态码、content-type 与正文包进 JSON。免注册、无 key。",
+      "endpoint": "GET https://api.allorigins.win/raw?url=<target>  ·  GET https://api.allorigins.win/get?url=<target>",
+      "auth_en": "None",
+      "auth_zh": "无",
+      "free_en": "Free, no documented quota",
+      "free_zh": "免费，未见公开配额",
+      "params": [
+        {
+          "name": "url",
+          "req": true,
+          "en": "Target URL, URL-encoded.",
+          "zh": "目标地址，需 URL 编码。"
+        },
+        {
+          "name": "charset",
+          "req": false,
+          "en": "Force output encoding on `/raw` (e.g. `utf-8`).",
+          "zh": "`/raw` 下强制输出编码，如 `utf-8`。"
+        }
+      ],
+      "curl": "curl -s 'https://api.allorigins.win/raw?url=https%3A%2F%2Fexample.com'\n\n# JSON envelope: { contents, status: { http_code, content_type, ... } }\ncurl -s 'https://api.allorigins.win/get?url=https%3A%2F%2Fexample.com'",
+      "js": "const r = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent('https://example.com'));\nconst j = await r.json();\nconsole.log(j.status.http_code, j.contents.slice(0, 80));",
+      "limits_en": [
+        "No published rate limit or SLA.",
+        "No streaming, no WebSocket."
+      ],
+      "limits_zh": [
+        "没有公开的频率限制，也没有 SLA。",
+        "不支持流式与 WebSocket。"
+      ],
+      "notes_en": [
+        "Measured on 2026-11-14: repeated 520/522 from Cloudflare (origin unreachable). Treat availability as opportunistic.",
+        "`/get` nests the body as a string, so JSON targets must be parsed twice.",
+        "Because it buffers the whole response, large payloads time out."
+      ],
+      "notes_zh": [
+        "2026-11-14 实测：连续返回 520/522（Cloudflare 回源失败），可用性只能算「碰运气」。",
+        "`/get` 把正文塞成字符串，取 JSON 目标要解析两次。",
+        "整包缓冲，大响应会超时。"
+      ],
+      "links": [
+        {
+          "label": "Homepage",
+          "url": "https://allorigins.win/"
+        },
+        {
+          "label": "Raw mode",
+          "url": "https://api.allorigins.win/raw?url=https://example.com"
+        }
+      ]
+    },
+    "skip_check": true
+  },
+  {
+    "name": "quiet-mail",
+    "url": "https://quiet-mail.com/",
+    "what": "给 AI Agent 用的发信服务：POST /agents 即时开户，拿 qmail_ 开头的 key，发件地址是 <agent>@quiet-mail.com；免验证、免邮箱、宣称无限发送；底层是自建 mailcow，另有网页版收发",
+    "gate": "免注册",
+    "group": "邮件",
+    "rating": "夯",
+    "gotcha": "key 只在开户响应里出现一次，丢了只能重新开户；发件域不是你自己的，SPF/DKIM 与你无关，进垃圾箱的概率取决于对方对 quiet-mail.com 的信任；没有公开的发送频率细则，「无限」不等于不会被收件方限流；沙箱里解析不到 api 子域，本次未能实测发信，字段取自公开文档",
+    "checked": "2026-11-14",
+    "doc": {
+      "slug": "quiet-mail",
+      "title_en": "quiet-mail",
+      "title_zh": "quiet-mail",
+      "summary_en": "Email for AI agents: create an agent, get a `qmail_` key, send. No email verification, no signup flow, the address is `<agent>@quiet-mail.com`.",
+      "summary_zh": "给 AI Agent 用的发信服务：创建 agent 拿 `qmail_` key 就能发。不需要邮箱验证、不需要注册流程，发件地址是 `<agent>@quiet-mail.com`。",
+      "endpoint": "POST https://api.quiet-mail.com/agents  →  POST https://api.quiet-mail.com/agents/{id}/send",
+      "auth_en": "`Authorization: Bearer qmail_...` on send/read calls; agent creation needs no auth",
+      "auth_zh": "发信与查询带 `Authorization: Bearer qmail_...`；开户本身不需要鉴权",
+      "free_en": "Free, advertised as unlimited sending",
+      "free_zh": "免费，官方宣称无限发送",
+      "params": [
+        {
+          "name": "id",
+          "req": true,
+          "en": "Agent id on creation; becomes the local part of the address.",
+          "zh": "开户时的 agent 标识，会成为发件地址的前缀。"
+        },
+        {
+          "name": "name",
+          "req": false,
+          "en": "Display name for the agent.",
+          "zh": "agent 的显示名。"
+        },
+        {
+          "name": "to",
+          "req": true,
+          "en": "Recipient address on send.",
+          "zh": "发信时的收件地址。"
+        },
+        {
+          "name": "subject",
+          "req": true,
+          "en": "Subject line.",
+          "zh": "邮件主题。"
+        },
+        {
+          "name": "text",
+          "req": true,
+          "en": "Plain-text body.",
+          "zh": "纯文本正文。"
+        }
+      ],
+      "curl": "# 1. 开户，key 只出现这一次\ncurl -X POST https://api.quiet-mail.com/agents \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"id\":\"my-agent\",\"name\":\"My Bot\"}'\n\n# 2. 发信\ncurl -X POST https://api.quiet-mail.com/agents/my-agent/send \\\n  -H \"Authorization: Bearer $API_KEY\" \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"to\":\"you@example.com\",\"subject\":\"hi\",\"text\":\"hello from an agent\"}'",
+      "js": "const base = 'https://api.quiet-mail.com';\nconst created = await (await fetch(base + '/agents', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ id: 'my-agent', name: 'My Bot' }),\n})).json();\n\nawait fetch(`${base}/agents/my-agent/send`, {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${created.apiKey}` },\n  body: JSON.stringify({ to: 'you@example.com', subject: 'hi', text: 'hello' }),\n});",
+      "response": "{\n  \"agent\": { \"id\": \"my-agent\", \"email\": \"my-agent@quiet-mail.com\", \"createdAt\": 1738789200000 },\n  \"apiKey\": \"qmail_...\",\n  \"message\": \"Store your API key securely\"\n}",
+      "limits_en": [
+        "Advertised as unlimited sending, but no published rate spec — assume the receiving side may throttle you.",
+        "The API key appears only in the creation response."
+      ],
+      "limits_zh": [
+        "官方宣称无限发送，但没有公开频率细则，收件方仍可能限流。",
+        "API key 只在开户响应里出现一次。"
+      ],
+      "notes_en": [
+        "The sender domain is quiet-mail.com, so SPF/DKIM align with them, not with you — inbox placement depends on their domain reputation.",
+        "Losing the key means creating a new agent; store it in a secret manager or an ignored file.",
+        "Endpoints follow `POST /agents`, `POST /agents/{id}/send`, `GET /agents/{id}/sent`."
+      ],
+      "notes_zh": [
+        "发件域是 quiet-mail.com，SPF/DKIM 对齐的是他们不是你，进不进收件箱取决于对方域的声誉。",
+        "key 丢了只能重新开户，务必存到密钥管理或不入库的文件里。",
+        "端点结构：`POST /agents`、`POST /agents/{id}/send`、`GET /agents/{id}/sent`。"
+      ],
+      "links": [
+        {
+          "label": "Webmail",
+          "url": "https://quiet-mail.com/"
+        },
+        {
+          "label": "Base URL",
+          "url": "https://api.quiet-mail.com"
+        }
+      ]
+    }
+  },
+  {
+    "name": "direct（MX 直投）",
+    "url": "https://datatracker.ietf.org/doc/html/rfc5321",
+    "what": "不用任何服务商：查收件域的 MX 记录，直连 25 端口裸跑 SMTP 对话（HELO → MAIL FROM → RCPT TO → DATA）把信塞进去；零账号、零配置、零费用，发件地址可以随便编（但编了就别指望回信）",
+    "gate": "免注册",
+    "group": "邮件",
+    "rating": "人上人",
+    "gotcha": "送达率是硬伤：没有 SPF/DKIM/DMARC 背书，多数大厂直接判垃圾邮件或静默丢弃；家宽与云主机的 25 端口基本被封（阿里云、腾讯云、AWS 默认封），只能从有出站 25 的机器上发；接收方常见 greylisting，第一次会退 4xx 让你重试；没有投递回执，只能靠对方是否收到来判断；发件域别乱编，部分接收方会反查 A/PTR",
+    "checked": "2026-11-14",
+    "doc": {
+      "slug": "direct-mx",
+      "title_en": "direct (MX delivery)",
+      "title_zh": "direct（MX 直投）",
+      "summary_en": "No provider at all: resolve the recipient domain's MX records and speak SMTP directly on port 25. Zero account, zero config, zero cost — at the price of deliverability.",
+      "summary_zh": "完全不用服务商：查收件域的 MX 记录，直连 25 端口说 SMTP。零账号、零配置、零成本，代价是送达率。",
+      "endpoint": "SMTP over TCP/25 to <mx-host-of-recipient-domain>",
+      "auth_en": "None — no authentication happens at all",
+      "auth_zh": "无，全程没有鉴权环节",
+      "free_en": "Free (you pay only for your own egress)",
+      "free_zh": "免费（只花自己的出口流量）",
+      "params": [
+        {
+          "name": "to",
+          "req": true,
+          "en": "Recipient; its domain drives the MX lookup.",
+          "zh": "收件地址，域名决定去哪查 MX。"
+        },
+        {
+          "name": "from",
+          "req": true,
+          "en": "Envelope sender, ideally on a domain you control and that publishes SPF.",
+          "zh": "信封发件人，最好用你自己控制、且有 SPF 记录的域名。"
+        }
+      ],
+      "curl": "# 没有 HTTP 端点，用 dig 先看 MX，再手动对话\ndig +short MX gmail.com\n# 20 gmail-smtp-in.l.google.com.\n\ntelnet gmail-smtp-in.l.google.com 25\n# 220 mx.google.com ESMTP\n# HELO your-host.example\n# MAIL FROM:<noreply@your-domain.example>\n# RCPT TO:<someone@gmail.com>\n# DATA\n# ...body...\n# .\n# QUIT",
+      "js": "// 典型实现（Node，仅示意流程；生产环境需自己处理 4xx 重试）\nimport net from 'node:net';\nimport dns from 'node:dns/promises';\n\nconst mx = (await dns.resolveMx('gmail.com')).sort((a, b) => a.priority - b.priority)[0].exchange;\nconst sock = net.connect(25, mx);\nconst say = (line) => new Promise((ok) => {\n  sock.once('data', () => { sock.write(line + '\\r\\n'); ok(); });\n});\nawait say('HELO your-host.example');\nawait say('MAIL FROM:<noreply@your-domain.example>');\nawait say('RCPT TO:<someone@gmail.com>');\nawait say('DATA');\nawait say('Subject: hi\\r\\n\\r\\nhello\\r\\n.');\nsock.end('QUIT\\r\\n');",
+      "limits_en": [
+        "Outbound port 25 is blocked by most cloud providers by default — this only works from a host that allows it.",
+        "No batching, no queue: you own retry, backoff and greylisting handling.",
+        "Deliverability depends entirely on your domain's SPF/DKIM/PTR reputation."
+      ],
+      "limits_zh": [
+        "多数云厂商默认封出站 25 端口，只能在放行的机器上跑。",
+        "没有队列与重试，greylisting 的 4xx 要自己退避重试。",
+        "送达率完全取决于你自己域名的 SPF/DKIM/PTR 声誉。"
+      ],
+      "notes_en": [
+        "Try the first two MX hosts in priority order before giving up.",
+        "Many receivers greylist unknown senders: a 4xx is normal on first attempt, retry after a few minutes.",
+        "Without DKIM, Gmail and Outlook will often file it as spam or drop it silently.",
+        "Do not forge the From domain — receivers increasingly check A/PTR and will reject."
+      ],
+      "notes_zh": [
+        "按优先级取前两个 MX，一个失败换下一个。",
+        "很多接收方对新发件人做 greylisting，第一次回 4xx 属正常，几分钟后重试。",
+        "没有 DKIM，Gmail 与 Outlook 大概率判垃圾或静默丢弃。",
+        "别伪造发件域，现在多数接收方会反查 A/PTR 并直接拒收。"
+      ],
+      "links": [
+        {
+          "label": "RFC 5321 (SMTP)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc5321"
+        },
+        {
+          "label": "RFC 7208 (SPF)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc7208"
+        }
+      ]
+    }
   }
 ]

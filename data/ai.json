@@ -11,7 +11,7 @@
   },
   {
     "name": "FreeTheAI",
-    "url": "https://api.freetheai.org/v1",
+    "url": "https://api.freetheai.org/v1/models",
     "what": "114+ 模型（GLM 5.3、Kimi K3、MiniMax M3、DeepSeek 等），文本 + 图片 + 视频，兼容 OpenAI / Anthropic / Responses 三种格式",
     "gate": "邮箱",
     "rating": "顶级",

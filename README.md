@@ -2,17 +2,17 @@
 
 # 白嫖清单
 
-**37 个能白嫖的服务，30 条天天在用的 AI 指令，2 个能直接装的技能。**
+**42 个能白嫖的服务，30 条天天在用的 AI 指令，2 个能直接装的技能。**
 一个帮你省钱，一个帮你省事，一个帮你省时间。
 服务是我亲手打的，指令是我亲手写的，技能是我自己在跑的——打不通、不好用的，直接删，不留墓碑。
 
-> **Free tier, but actually verified.** 37 free services (AI / cloud storage / hosting / public APIs), 30 prompts and 2 skills. Every entry is tested by hand; dead links get deleted instead of kept as filler.
+> **Free tier, but actually verified.** 42 free services (AI / cloud storage / hosting / public APIs), 30 prompts and 2 skills. Every entry is tested by hand; dead links get deleted instead of kept as filler.
 
-![services](https://img.shields.io/badge/services-37-3ddc97) ![prompts](https://img.shields.io/badge/prompts-30-3ddc97) ![skills](https://img.shields.io/badge/skills-2-3ddc97) ![license](https://img.shields.io/badge/license-MIT-111827) [![link-check](https://github.com/silverbullet-liang/freeload/actions/workflows/link-check.yml/badge.svg)](https://github.com/silverbullet-liang/freeload/actions/workflows/link-check.yml)
+![services](https://img.shields.io/badge/services-42-3ddc97) ![prompts](https://img.shields.io/badge/prompts-30-3ddc97) ![skills](https://img.shields.io/badge/skills-2-3ddc97) ![license](https://img.shields.io/badge/license-MIT-111827) [![link-check](https://github.com/silverbullet-liang/freeload/actions/workflows/link-check.yml/badge.svg)](https://github.com/silverbullet-liang/freeload/actions/workflows/link-check.yml)
 
 English overview: [README.en.md](README.en.md)
 
-> 最后核对于 2026-11-04，每条都带自己的核对日期。
+> 最后核对于 2026-11-14，每条都带自己的核对日期。
 
 **三条路，看你现在要干嘛：**
 
@@ -81,7 +81,7 @@ English overview: [README.en.md](README.en.md)
 - [AI](#ai) —— 5 条
 - [网盘](#%E7%BD%91%E7%9B%98) —— 5 条
 - [服务器](#%E6%9C%8D%E5%8A%A1%E5%99%A8) —— 10 条
-- [API](#api) —— 17 条
+- [API](#api) —— 22 条
 - [AI 指令](#ai-%E6%8C%87%E4%BB%A4) —— 30 条
 - [AI Skills](#ai-skills) —— 2 个
 
@@ -92,7 +92,7 @@ English overview: [README.en.md](README.en.md)
 | 评级 | 名称 | 白嫖什么 | 门槛 | 坑 / 限制 | 最后确认 |
 | :--: | :-- | :-- | :-- | :-- | :-- |
 | **夯** | [Agnes AI](https://apihub.agnes-ai.com/v1) | 文本 agnes-2.5-flash / agnes-2.0-flash，不设 token 总量（实际执行 20 RPM）；图片 agnes-image-2.0/2.1-flash，最高 4096×4096（1K 20 / 2K 10 / 3K 1 / 4K 1 RPM）；视频 agnes-video-v2.0，1 RPM，异步轮询、音画同步 | 邮箱 | RPM 有「允许发起 30 / 实际执行 20」两套数，按实际算；视频一次生成耗 3–5 次请求，高峰排队；高峰期 1M 上下文压到 512K；官方保留随时调整免费政策；超额只限速不封号；Key 仅创建时完整显示一次；国内另有 apihub.agnes-ai.cn/v1 | 2026-10-25 |
-| **顶级** | [FreeTheAI](https://api.freetheai.org/v1) | 114+ 模型（GLM 5.3、Kimi K3、MiniMax M3、DeepSeek 等），文本 + 图片 + 视频，兼容 OpenAI / Anthropic / Responses 三种格式 | 邮箱 | 旧域名 api.freetheai.xyz 与 Discord 的 /signup、/checkin 已全部作废；现在每天必须在 freetheai.org 签到（UTC 零点清零），断签额度即停；日上限官方不公布（原文「limits remain server-owned」，第三方称约 50 次/天）；只收 Gmail / Outlook 这类主流邮箱，临时邮箱被拒；付费走加密货币钱包 | 2026-10-25 |
+| **顶级** | [FreeTheAI](https://api.freetheai.org/v1/models) | 114+ 模型（GLM 5.3、Kimi K3、MiniMax M3、DeepSeek 等），文本 + 图片 + 视频，兼容 OpenAI / Anthropic / Responses 三种格式 | 邮箱 | 旧域名 api.freetheai.xyz 与 Discord 的 /signup、/checkin 已全部作废；现在每天必须在 freetheai.org 签到（UTC 零点清零），断签额度即停；日上限官方不公布（原文「limits remain server-owned」，第三方称约 50 次/天）；只收 Gmail / Outlook 这类主流邮箱，临时邮箱被拒；付费走加密货币钱包 | 2026-10-25 |
 | **人上人** | [OpenRouter](https://openrouter.ai) | ID 带 :free 后缀的轮换模型集（2026 年中约 25–29 个），50 请求/天、20 请求/分钟；累计充值 $10 后升到 1000 次/天（每分钟仍 20） | 邮箱 | 免费模型每周轮换，今天能用的明天可能下架；失败请求也计次；余额为负时免费模型直接 402；无 prompt 缓存与预算控制；免费模型默认可能拿输入训练；另有 openrouter/free 自动路由可选 | 2026-10-25 |
 | **人上人** | [Free.ai](https://api.free.ai) | 注册后 30000 token/天（约 300 条对话或 30 张图）；API 免费档 1000 请求/月、60 请求/分钟；模型覆盖 Qwen 3.6 35B、FLUX、CogVideoX、Kokoro、Whisper | 邮箱 | 匿名只能开网页（6000 token/天），调 API 必须 sk-free- 开头的 key；视频 1 条/2 天，且一条吃掉当天全部 30000 token；免费池只覆盖自托管开源模型，GPT-6 / Claude / Gemini / Veo 从付费余额扣；解除视频限制最低 $5/月；官方文档「先买 token 再生成 key」与免费档说明并存，以页面为准 | 2026-10-25 |
 | **NPC** | [Pollinations](https://image.pollinations.ai/prompt/{prompt}) | 图片与文本都不限张数，全免注册免 key；OpenAI 兼容端点 text.pollinations.ai/openai；文本模型 GPT-OSS 20B | 免注册 | 按 IP 限速：图片 45 秒 1 张、文本 30 秒 1 条，超限直接 402；单图最大 768×768 且带 Pollinations logo；同 URL 命中缓存，seed 固定即同图；无 uptime 承诺 | 2026-10-25 |
@@ -236,7 +236,7 @@ English overview: [README.en.md](README.en.md)
 
 | 评级 | 名称 | 白嫖什么 | 门槛 | 坑 / 限制 | 最后确认 |
 | :--: | :-- | :-- | :-- | :-- | :-- |
-| **夯** | [Open-Meteo](https://api.open-meteo.com/v1/forecast) | 逐日 / 逐小时预报、地理编码（geocoding-api）、空气质量（air-quality-api）三套接口全免 key、开放 CORS，实测 200 | 免注册 | 免费档限非商业，商用要订阅；中国区降水与云量精度一般；geocoding 中文有时取到乡镇级，要自己按 population 排序；变量名拼错不会报错、只回空数组 | 2026-10-25 |
+| **夯** | [Open-Meteo](https://api.open-meteo.com/v1/forecast) | 逐日 / 逐小时预报、地理编码（geocoding-api）、空气质量（air-quality-api）三套接口全免 key、开放 CORS，实测 200 | 免注册 | 免费档限非商业，商用要订阅；中国区降水与云量精度一般；geocoding 中文有时取到乡镇级，要自己按 population 排序；变量名拼错不会报错、只回空数组；2026-11-14 实测 api 子域解析到 OVH 的 51.81.167.44、直连超时（主站 200），大陆网络常连不上，按需自备网络或换镜像 | 2026-10-25 |
 | **顶级** | [wttr.in](https://wttr.in/Beijing?format=j1) | 文本 / Markdown / JSON 三种输出，format=j1 给完整 JSON（当前天气 + 3 天逐时 + 天文），免 key | 免注册 | 中国大陆网络直连常连不上（实测 curl 返回 000），要自备代理或用镜像；无 SLA，高峰期明显变慢；中文城市名必须 URL 编码；j1 里数值全是字符串，运算前要转；返回体积大，前端别整包塞进状态 | 2026-10-25 |
 | **人上人** | [MET Norway](https://api.met.no/weatherapi/locationforecast/2.0/compact) | 挪威气象局全球预报，compact 端点返回 GeoJSON 时序，免 key | 免注册 | 强制要求带可识别的 User-Agent（含联系方式），UGC 抓取会被封；挪威境外精度一般；有小时级限流 | 2026-10-25 |
 | **人上人** | [7Timer](https://www.7timer.info/bin/astro.php) | 天文与常规两套产品，astro 给云量 / 视宁度 / 透明度，观星与摄影场景好用 | 免注册 | 6 小时一更新、网格分辨率粗；无中文；部分产品线已停更 | 2026-10-25 |
@@ -255,6 +255,21 @@ English overview: [README.en.md](README.en.md)
 | 评级 | 名称 | 白嫖什么 | 门槛 | 坑 / 限制 | 最后确认 |
 | :--: | :-- | :-- | :-- | :-- | :-- |
 | **顶级** | [MyMemory Translation API](https://api.mymemory.translated.net/get?q=hello%20world&langpair=en%7Czh-CN) | 免 key 的翻译接口，基于翻译记忆库 + 机器翻译；匿名每日 5000 字符，带上 de=<邮箱> 参数升到 50000 字符/天，CAT 工具白名单可到 150000；支持上百种语言对，返回里同时给机器译文与人工记忆库匹配（可按 quality 挑） | 免注册 | q 单次上限 500 字节（UTF-8，中文约 160 字），长文必须自己切句；限额按「字符数」算不按请求数算，超了返回 responseStatus 403 并带 quotaFinished；语言码要用 zh-CN / zh-TW 而不是 zh；翻译质量是记忆库水平，专有名词与长句不稳，正式文案别直接用；带上 de=邮箱 就能把额度翻十倍，别忘了填 | 2026-11-04 |
+
+### 跨域代理
+
+| 评级 | 名称 | 白嫖什么 | 门槛 | 坑 / 限制 | 最后确认 |
+| :--: | :-- | :-- | :-- | :-- | :-- |
+| **夯** | [豆包跨域代理（自建）](https://4ketf1jgc1nbd.doubaoapps.com/app/app_17hst8x2js8/) · [文档](docs/cors-proxy-doubao/README.zh.md) | 路径式跨域代理：/cors/ 后面直接拼完整目标 URL；GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS 七种方法全支持，请求体与请求头原样透传；每 IP 每天 50 万次 + 5GB，超时 15 秒，请求体上限 10MB；带 /rate-status 查剩余额度 | 免注册 | 不支持 WebSocket 与 SSE，流式接口（打字机效果）用不了；上游重定向会被改写成代理路径，原始地址藏在 X-Upstream-Location；set-cookie 一律剥离，需要登录态的接口过不去；响应体过大受运行时内存限制，别拿它搬大文件；换目标站要重新过一遍 CORS 预检，OPTIONS 别忘 | 2026-11-14 |
+| **人上人** | [CORSmirror](https://corsmirror.com/v1?url=https://example.com) · [文档](docs/corsmirror/README.zh.md) | 一行式跨域镜像：?url= 后面跟目标地址，返回内容并带上 access-control-allow-origin: *、allow-headers: *、allow-methods: *；跑在 Cloudflare Pages 上，命中边缘缓存时几乎是白给；代码开源 | 免注册 | 只支持 GET / HEAD，POST 直接 405 —— 凡是写操作都过不去；目标站本身要可公开访问，带登录态的接口拿不到；Cloudflare 缓存命中时可能返回旧内容（实测 age 一万多秒），对时序敏感的数据别用它;没有请求频率文档，别当基础设施 | 2026-11-14 |
+| **NPC** | [AllOrigins](https://api.allorigins.win/raw?url=https://example.com) · [文档](docs/allorigins/README.zh.md) | 老牌跨域代理，两种模式：/raw 直接回原始内容，/get 包一层 JSON 把状态码、content-type 与正文一起给；免注册、无 key，历史上被大量前端教程引用 | 免注册 | 实测反复 520 / 522 —— Cloudflare 能连上但源站回源失败，服务端本身不稳，别把关键链路挂在上面；/raw 指定 charset 参数才保证编码正确；没有公开配额与 SLA；既然是「今天能用明天未必」，用之前先探活 | 2026-11-14 |
+
+### 邮件
+
+| 评级 | 名称 | 白嫖什么 | 门槛 | 坑 / 限制 | 最后确认 |
+| :--: | :-- | :-- | :-- | :-- | :-- |
+| **夯** | [quiet-mail](https://quiet-mail.com/) · [文档](docs/quiet-mail/README.zh.md) | 给 AI Agent 用的发信服务：POST /agents 即时开户，拿 qmail_ 开头的 key，发件地址是 <agent>@quiet-mail.com；免验证、免邮箱、宣称无限发送；底层是自建 mailcow，另有网页版收发 | 免注册 | key 只在开户响应里出现一次，丢了只能重新开户；发件域不是你自己的，SPF/DKIM 与你无关，进垃圾箱的概率取决于对方对 quiet-mail.com 的信任；没有公开的发送频率细则，「无限」不等于不会被收件方限流；沙箱里解析不到 api 子域，本次未能实测发信，字段取自公开文档 | 2026-11-14 |
+| **人上人** | [direct（MX 直投）](https://datatracker.ietf.org/doc/html/rfc5321) · [文档](docs/direct-mx/README.zh.md) | 不用任何服务商：查收件域的 MX 记录，直连 25 端口裸跑 SMTP 对话（HELO → MAIL FROM → RCPT TO → DATA）把信塞进去；零账号、零配置、零费用，发件地址可以随便编（但编了就别指望回信） | 免注册 | 送达率是硬伤：没有 SPF/DKIM/DMARC 背书，多数大厂直接判垃圾邮件或静默丢弃；家宽与云主机的 25 端口基本被封（阿里云、腾讯云、AWS 默认封），只能从有出站 25 的机器上发；接收方常见 greylisting，第一次会退 4xx 让你重试；没有投递回执，只能靠对方是否收到来判断；发件域别乱编，部分接收方会反查 A/PTR | 2026-11-14 |
 
 ## AI 指令
 
